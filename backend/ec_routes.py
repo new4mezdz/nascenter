@@ -1118,7 +1118,6 @@ def add_disk_to_cross_ec():
     config_id, k, m, nodes_json = row
     nodes = json.loads(nodes_json)
 
-    # 获取节点信息 - 修改：name 改成 node_id
     cursor.execute('SELECT ip, port, node_id FROM nodes WHERE node_id = ?', (node_id,))
     node_row = cursor.fetchone()
     if not node_row:

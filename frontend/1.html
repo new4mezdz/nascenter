@@ -14,7 +14,7 @@
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    /* 新增: 开始菜单样式 */
+    /* 开始菜单 */
 .start-menu {
   position: fixed;
   bottom: 60px;
@@ -79,7 +79,7 @@
   cursor: not-allowed;
 }
 
-/* 新增: 顶部导航栏样式 */
+/* 顶部导航栏 */
 .top-navbar {
   position: fixed;
   top: 0;
@@ -331,7 +331,6 @@
 
 
     /* 手机端适配 */
-    /* 手机端适配 */
 @media (max-width: 768px) {
   .window {
     top: 0 !important;
@@ -389,13 +388,13 @@
     gap: 16px !important;
   }
 
-  /* 所有grid在手机端都改成单列 */
+  /* 移动端默认单列 */
   .grid {
     grid-template-columns: 1fr !important;
     gap: 16px !important;
   }
 
-  /* 但网络带宽内部的2列grid保持不变 */
+  /* 网络带宽的收发数据并排显示 */
   .grid.grid-cols-2.gap-4 {
     grid-template-columns: 1fr 1fr !important;
   }
@@ -412,7 +411,7 @@
     -webkit-overflow-scrolling: touch !important;
   }
 
-  /* 系统监控详情页面容器 - 关键修复 */
+  /* 系统监控详情页 */
   .flex-1.overflow-auto {
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -1205,10 +1204,9 @@
                       <div class="loading"></div>
                     </div>
                     <div v-else class="space-y-2">
-  <!-- 添加这个错误提示 -->
-  <div v-if="window.nodeDisksError" class="p-3 bg-red-50 border border-red-300 rounded text-sm text-red-700">
-    ⚠️ {{ window.nodeDisksError }}
-  </div>
+                      <div v-if="window.nodeDisksError" class="p-3 bg-red-50 border border-red-300 rounded text-sm text-red-700">
+                        ⚠️ {{ window.nodeDisksError }}
+                      </div>
                       <label v-for="disk in (window.nodeDisks || [])" :key="disk.mount"
                              class="flex items-center gap-3 p-2 border rounded cursor-pointer hover:bg-gray-50"
                              :class="isDiskSelected(window, window.selectedNodeForDisk?.id, disk.mount) ? 'border-blue-500 bg-blue-50' : ''">

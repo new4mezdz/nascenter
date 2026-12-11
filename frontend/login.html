@@ -150,12 +150,10 @@
     const errorText = document.getElementById('errorText');
     const loginTypeText = document.getElementById('loginTypeText');
 
-    // 🔍 检查 URL 参数,判断登录场景
     const urlParams = new URLSearchParams(window.location.search);
     const redirectType = urlParams.get('redirect');  // 'client' 表示来自客户端
     const nodeId = urlParams.get('node_id') || 'node-5';  // 默认本地节点
 
-    // 根据场景显示不同的提示
     if (redirectType === 'client') {
       loginTypeText.textContent = '客户端访问认证';
     } else {
@@ -186,7 +184,6 @@
       loginLoading.style.display = 'inline-block';
 
       try {
-        // 1. 先登录
         const loginResponse = await axios.post(`${apiBaseUrl}/api/login`, {
           username: username,
           password: password
@@ -200,40 +197,36 @@
           return;
         }
 
-      if (redirectType === 'client') {
-  // ✅ 场景2: 来自客户端 → 生成令牌后跳转回客户端
-  loginButtonText.textContent = '正在跳转到客户端...';
+        if (redirectType === 'client') {
+          loginButtonText.textContent = '正在跳转到客户端...';
 
-  const tokenResponse = await axios.post(`${apiBaseUrl}/api/generate-node-access-token`, {
-    node_id: nodeId
-  });
+          const tokenResponse = await axios.post(`${apiBaseUrl}/api/generate-node-access-token`, {
+            node_id: nodeId
+          });
 
-  if (tokenResponse.data.success) {
-    const token = tokenResponse.data.token;
+          if (tokenResponse.data.success) {
+            const token = tokenResponse.data.token;
 
-    // ✅ 从数据库获取节点的真实IP和端口
-    try {
-      const nodeResponse = await axios.get(`${apiBaseUrl}/api/nodes/${nodeId}`);
-      const nodeUrl = `http://${nodeResponse.data.ip}:${nodeResponse.data.port}`;
-      window.location.href = `${nodeUrl}/desktop?token=${token}`;
-    } catch (err) {
-      showError('获取节点信息失败');
-      loginButton.disabled = false;
-      loginButtonText.textContent = '登录';
-      loginLoading.style.display = 'none';
-    }
-  } else {
-    showError('生成访问令牌失败');
-    loginButton.disabled = false;
-    loginButtonText.textContent = '登录';
-    loginLoading.style.display = 'none';
-  }
-} else {  // ✅ 这里要加 else
-  // ✅ 场景1: 首次登录管理端 → 跳转到管理端首页
-  loginButtonText.textContent = '正在跳转到管理中心...';
-  window.location.href = '/';
-}
-
+            try {
+              const nodeResponse = await axios.get(`${apiBaseUrl}/api/nodes/${nodeId}`);
+              const nodeUrl = `http://${nodeResponse.data.ip}:${nodeResponse.data.port}`;
+              window.location.href = `${nodeUrl}/desktop?token=${token}`;
+            } catch (err) {
+              showError('获取节点信息失败');
+              loginButton.disabled = false;
+              loginButtonText.textContent = '登录';
+              loginLoading.style.display = 'none';
+            }
+          } else {
+            showError('生成访问令牌失败');
+            loginButton.disabled = false;
+            loginButtonText.textContent = '登录';
+            loginLoading.style.display = 'none';
+          }
+        } else {
+          loginButtonText.textContent = '正在跳转到管理中心...';
+          window.location.href = '/';
+        }
       } catch (error) {
         console.error('登录错误:', error);
         const message = error.response?.data?.message || '登录失败,请检查网络连接';
@@ -248,20 +241,16 @@
       try {
         const response = await axios.get(`${apiBaseUrl}/api/check-auth`);
         if (response.data.authenticated) {
-          // 已登录
           if (redirectType === 'client') {
-            // 如果是从客户端来的,直接生成令牌跳转
             const tokenResponse = await axios.post(`${apiBaseUrl}/api/generate-node-access-token`, {
               node_id: nodeId
             });
             if (tokenResponse.data.success) {
-  // ✅ 动态获取节点地址
-  const nodeResponse = await axios.get(`${apiBaseUrl}/api/nodes/${nodeId}`);
-  const nodeUrl = `http://${nodeResponse.data.ip}:${nodeResponse.data.port}`;
-  window.location.href = `${nodeUrl}/desktop?token=${tokenResponse.data.token}`;
-}
+              const nodeResponse = await axios.get(`${apiBaseUrl}/api/nodes/${nodeId}`);
+              const nodeUrl = `http://${nodeResponse.data.ip}:${nodeResponse.data.port}`;
+              window.location.href = `${nodeUrl}/desktop?token=${tokenResponse.data.token}`;
+            }
           } else {
-            // 否则跳转到管理端首页
             window.location.href = '/';
           }
         }

@@ -26,12 +26,10 @@ def node_register():
 
     node_id = data.get('node_id')
 
-    # ✅ 修复：优先使用请求的真实 IP，而不是节点自报的 IP
     real_ip = request.remote_addr
     reported_ip = data.get('ip')
 
-    # 如果真实IP是127.0.0.1（本机测试），则用节点自报的IP
-    # 否则用真实IP
+    # 本机注册使用节点自报地址，其余注册使用连接来源地址。
     if real_ip in ('127.0.0.1', '::1'):
         node_ip = reported_ip
     else:
@@ -52,7 +50,7 @@ def node_register():
     ACTIVE_NODES[node_id] = {
         'id': node_id,
         'name': data.get('name', '未命名节点'),
-        'ip': node_ip,  # ✅ 使用修正后的 IP
+        'ip': node_ip,
         'port': data.get('port'),
         'status': 'online',
         'stats': data.get('stats', {}),
@@ -61,7 +59,7 @@ def node_register():
 
     update_node_config(node_id, data)
 
-    # ✅ 节点从离线变为在线时，处理待处理任务
+    # 节点恢复在线后处理积压的任务。
     if old_status and old_status != 'online':
         try:
             _process_pending_tasks_for_node(node_id)

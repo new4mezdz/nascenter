@@ -72,23 +72,25 @@ def save_nodes_config(config):
     pass
 
 
+def _read_node(node_id):
+    cursor = get_db().cursor()
+    cursor.execute('SELECT node_id, ip, port, status FROM nodes WHERE node_id = ?', (node_id,))
+    row = cursor.fetchone()
+    if not row:
+        return None
+    return {
+        'id': row['node_id'],
+        'name': row['node_id'],
+        'ip': row['ip'],
+        'port': row['port'],
+        'status': row['status']
+    }
+
+
 def get_node_config_by_id(node_id):
     """从数据库获取节点配置"""
     try:
-        db = get_db()
-        cursor = db.cursor()
-        cursor.execute('SELECT node_id, ip, port, status FROM nodes WHERE node_id = ?', (node_id,))
-        row = cursor.fetchone()
-
-        if row:
-            return {
-                'id': row['node_id'],
-                'name': row['node_id'],
-                'ip': row['ip'],
-                'port': row['port'],
-                'status': row['status']
-            }
-        return None
+        return _read_node(node_id)
     except Exception as e:
         print(f"[ERROR] 获取节点配置失败: {e}")
         return None
@@ -97,19 +99,7 @@ def get_node_config_by_id(node_id):
 def get_node_from_db(node_id):
     """从数据库获取节点信息"""
     try:
-        db = get_db()
-        cursor = db.cursor()
-        cursor.execute('SELECT node_id, ip, port, status FROM nodes WHERE node_id = ?', (node_id,))
-        row = cursor.fetchone()
-        if row:
-            return {
-                'id': row['node_id'],
-                'name': row['node_id'],
-                'ip': row['ip'],
-                'port': row['port'],
-                'status': row['status']
-            }
-        return None
+        return _read_node(node_id)
     except Exception as e:
         print(f"[ERROR] get_node_from_db: {e}")
         return None

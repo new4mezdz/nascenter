@@ -618,10 +618,10 @@ async selectNodeForSingleEc(win, node) {
 },
 
 
-        getDiskStatus(win, disk) {
-    if (!win.singleEcDiskStatus) return null;
-    const status = win.singleEcDiskStatus.find(d => d.disk === disk);
-    return status ? status.status : null;
+getDiskStatus(win, nodeId, disk) {
+    const mount = typeof disk === 'string' ? disk : disk.mount;
+    const key = `${nodeId}:${mount}`;
+    return win.crossEcDiskStatus?.[key] || 'unknown';
 },
 
 getDiskStatusText(win, disk) {
@@ -1154,12 +1154,6 @@ async checkCrossEcDiskStatus(win) {
     }
 },
 
-// 获取磁盘状态
-getDiskStatus(win, nodeId, disk) {
-    const mount = typeof disk === 'string' ? disk : disk.mount;
-    const key = `${nodeId}:${mount}`;
-    return win.crossEcDiskStatus?.[key] || 'unknown';
-},
 // 获取单节点EC磁盘状态
 getSingleEcDiskStatus(win, disk) {
     if (!win.singleEcDiskStatus || !win.singleEcDiskStatus.length) return null;
@@ -1195,7 +1189,6 @@ async detectLostShards(window) {
     }
 },
 
-// 执行分片重建
 // 执行分片重建
 async executeRebuildShards(window) {
     const filesToRebuild = window.rebuildForm.mode === 'auto'
@@ -1285,17 +1278,15 @@ async loadEcFiles(win) {
 },
 
 getFileIcon(filename) {
-    const ext = (filename || '').split('.').pop().toLowerCase();
+    const ext = filename.split('.').pop()?.toLowerCase();
     const icons = {
-        'pdf': '📕', 'doc': '📘', 'docx': '📘',
-        'xls': '📗', 'xlsx': '📗', 'csv': '📗',
-        'ppt': '📙', 'pptx': '📙',
+        'pdf': '📕', 'doc': '📘', 'docx': '📘', 'xls': '📗', 'xlsx': '📗',
+        'ppt': '📙', 'pptx': '📙', 'txt': '📄', 'md': '📝',
         'jpg': '🖼️', 'jpeg': '🖼️', 'png': '🖼️', 'gif': '🖼️', 'webp': '🖼️',
         'mp4': '🎬', 'avi': '🎬', 'mkv': '🎬', 'mov': '🎬',
         'mp3': '🎵', 'wav': '🎵', 'flac': '🎵',
         'zip': '📦', 'rar': '📦', '7z': '📦', 'tar': '📦', 'gz': '📦',
-        'txt': '📄', 'md': '📄', 'json': '📄', 'xml': '📄',
-        'js': '📜', 'py': '📜', 'java': '📜', 'cpp': '📜', 'c': '📜'
+        'js': '📜', 'py': '🐍', 'html': '🌐', 'css': '🎨', 'json': '📋'
     };
     return icons[ext] || '📄';
 },
@@ -1401,7 +1392,6 @@ async deleteNode(window, node) {
     console.log('[DEBUG] 开始访问节点:', node.id);
 
     try {
-        // 1. 向管理端请求生成访问令牌
         const response = await axios.post(`${this.apiBaseUrl}/api/generate-node-access-token`, {
             node_id: node.id
         }, {
@@ -1411,15 +1401,13 @@ async deleteNode(window, node) {
         if (response.data.success) {
             const token = response.data.token;
 
-            // 2. 👇 关键修改:通过管理端代理访问,而不是直接访问节点内网IP
+            // 通过管理端代理访问内网节点。
             const proxyUrl = `${this.apiBaseUrl}/proxy/node/${node.id}/desktop?token=${token}`;
 
             console.log('[DEBUG] 代理访问URL:', proxyUrl);
 
-            // 3. 检测设备类型
             const isMobile = window.innerWidth <= 768;
 
-            // 4. 直接跳转
             if (isMobile) {
                 window.location.href = proxyUrl;
             } else {
@@ -1490,39 +1478,21 @@ async deleteNode(window, node) {
             return permissionMap[role] || 'readonly'; // 默认只读
         },
 
-        async updateUserPermissions(user) {
-
-    user.file_permission = this.getPermissionByRole(user.role);
-
-    // 准备发送给后端的数据
-    const userData = {
-        id: user.id,
-        role: user.role,
-        file_permission: user.file_permission,
-        email: user.email,
-        status: user.status
-        // ... 包含所有需要更新的字段
-    };
-
-    try {
-        // 假设这是更新用户权限的 API
-        const res = await axios.put(
-            `${this.apiBaseUrl}/api/users/${user.id}`,
-            userData
-        );
-
-        if (res.data.success) {
-            // console.log(`用户 ${user.username} 权限已更新。`);
+    async updateUserPermissions(user) {
+        try {
+            await axios.put(`${this.apiBaseUrl}/api/users/${user.id}`, {
+                role: user.role,
+                email: user.email,
+                status: user.status,
+                file_permission: user.file_permission
+            });
+        } catch (error) {
+            console.error('更新用户权限失败:', error);
+            alert('更新失败');
         }
-    } catch (error) {
-        console.error('更新用户权限失败:', error);
-        alert(error.response?.data?.error || '更新用户权限失败');
-        // 可选：如果更新失败，可以考虑回滚 user 对象的数据
-    }
-},
+    },
 
 
-// ============ 空间分配 ============
 // ============ 空间分配 ============
 openSpaceAllocation() {
     const win = this.createWindow({
@@ -1552,13 +1522,13 @@ openSpaceAllocation() {
         crossPools: [],
         crossPoolsLoading: false,
         selectedCrossPool: null,
-crossPoolVolumes: [],           // 新增
-showCrossVolumeDialog: false,   // 新增
-crossVolumeForm: { name: '', display_name: '', icon: '📁', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' },
-crossVolumeEditMode: false,     // 新增
+        crossPoolVolumes: [],
+        showCrossVolumeDialog: false,
+        crossVolumeForm: { name: '', display_name: '', icon: '📁', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' },
+        crossVolumeEditMode: false,
         showCreatePoolDialog: false,
-        rebuildingIndex: false,  // 新增
-rebuildProgress: null,   // 新增
+        rebuildingIndex: false,
+        rebuildProgress: null,
         poolForm: { name: '', display_name: '', strategy: 'largest_free', disks: [] },
         poolEditMode: false,
         // 选择磁盘
@@ -1572,7 +1542,7 @@ rebuildProgress: null,   // 新增
 // 加载节点列表
 async loadNodesForSpaceAllocation(win) {
     try {
-        const res = await axios.get(`${this.apiBaseUrl}/api/nodes`);
+        const res = await axios.get('/api/nodes');
         win.allNodes = res.data || [];
     } catch (e) {
         console.error('加载节点失败', e);
@@ -1605,7 +1575,6 @@ openCreatePoolDialog(win) {
     win.showCreatePoolDialog = true;
 },
 
-// 打开编辑池对话框
 // 打开编辑池对话框
 async openEditPoolDialog(win, pool) {
     win.poolForm = {
@@ -1925,7 +1894,6 @@ async deleteCrossVolume(win, volName) {
 },
 
 // 选择节点加载其磁盘
-// 选择节点加载其磁盘
 async selectNodeForDiskSelection(win, node) {
     win.selectedNodeForDisk = node;
     win.nodeDisksLoading = true;
@@ -1995,16 +1963,11 @@ async selectNodeForPool(win, node) {
     try {
         const [statusRes, volumesRes, healthRes] = await Promise.all([
             axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/status`),
-axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/volumes`),
-axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/health`)
+            axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/volumes`),
+            axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/health`)
         ]);
         win.poolStatus = statusRes.data;
-        // 把字典转成数组
-const volumesData = volumesRes.data || {};
-win.poolVolumes = Object.entries(volumesData).map(([name, vol]) => ({
-    name: name,
-    ...vol
-}));
+        win.poolVolumes = volumesRes.data || [];
         win.poolHealth = healthRes.data || [];
     } catch (e) {
         console.error('加载存储池数据失败', e);
@@ -2172,39 +2135,6 @@ async deleteVolume(win, volName) {
     }
 },
 
-// 加载节点列表
-async loadNodesForSpaceAllocation(win) {
-    try {
-        const res = await axios.get('/api/nodes');
-        win.allNodes = res.data || [];
-    } catch (e) {
-        console.error('加载节点失败', e);
-        win.allNodes = [];
-    }
-},
-
-// 选择节点查看存储池
-async selectNodeForPool(win, node) {
-    win.selectedPoolNode = node;
-    win.poolLoading = true;
-    win.poolStatus = null;
-    win.poolVolumes = [];
-    try {
-        const [statusRes, volumesRes, healthRes] = await Promise.all([
-            axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/status`),
-            axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/volumes`),
-            axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/proxy/pool/health`)
-        ]);
-        win.poolStatus = statusRes.data;
-        win.poolVolumes = volumesRes.data || [];
-        win.poolHealth = healthRes.data || [];
-    } catch (e) {
-        console.error('加载存储池数据失败', e);
-        win.poolStatus = { error: e.response?.data?.error || '无法连接节点或该节点未配置存储池' };
-    }
-    win.poolLoading = false;
-},
-
         // ============ 权限设置 ============
         openPermissionSettings() {
             const win = this.createWindow({
@@ -2233,7 +2163,7 @@ async selectNodeForPool(win, node) {
     axios.get(`${this.apiBaseUrl}/api/nodes`),
     axios.get(`${this.apiBaseUrl}/api/node-groups`),
     axios.get(`${this.apiBaseUrl}/api/admin/whitelist`),
-    axios.get(`${this.apiBaseUrl}/api/node-policies`)  // 新增
+    axios.get(`${this.apiBaseUrl}/api/node-policies`)
 ]);
 
 // 白名单数据
@@ -2249,19 +2179,16 @@ this.allUsersForWhitelist = usersRes.data.filter(u => u.role !== 'admin');
                     : user.node_access
             };
 
-            // 【新增的关键逻辑】在数据加载时，如果文件权限为空，则根据角色设置默认权限
-            // 这解决了在用户列表第一次加载时，“文件权限”下拉菜单显示空白的问题。
+            // 旧用户记录可能没有文件权限，按角色补上默认值。
             if (!mappedUser.file_permission) {
-                 // 假设 this.getPermissionByRole(role) 方法已存在于 Vue 实例的 methods 中
-                 mappedUser.file_permission = this.getPermissionByRole(mappedUser.role);
+                mappedUser.file_permission = this.getPermissionByRole(mappedUser.role);
             }
 
             return mappedUser;
         });
 
 
-        // 节点列表
-        // 节点列表 - 合并策略数据
+        // 合并节点访问策略
 const policies = policiesRes.data || {};
 window.nodes = nodesRes.data.map(node => ({
     ...node,
@@ -2296,22 +2223,6 @@ window.groups = groupsRes.data.map(group => ({
 
 },
 
-// 用于保存 "角色" 和 "文件权限"
-    async updateUserPermissions(user) {
-        try {
-            await axios.put(`${this.apiBaseUrl}/api/users/${user.id}`, {
-                role: user.role,
-                email: user.email, // 确保其他数据也一并提交
-                status: user.status,
-                file_permission: user.file_permission // 提交新字段
-            });
-            // 可以在这里加一个小的成功提示
-        } catch (error) {
-            console.error('更新用户权限失败:', error);
-            alert('更新失败');
-        }
-    },
-
 
     // ============ 加密管理 ============
    openEncryptionManager() {
@@ -2321,7 +2232,7 @@ window.groups = groupsRes.data.map(group => ({
     icon: '🔐',
     width: 1100,
     height: 700,
-    encryptionView: 'overview',  // 新增: 当前视图层级
+    encryptionView: 'overview',
     nodes: [],
     selectedNodeId: null,
     selectedNodeName: null,
@@ -2457,9 +2368,8 @@ async loadNodesForECConfig(win) {
 async loadECConfig(win) {
     win.loading = true;
     try {
-        // 👇 先加载节点列表(这样下拉框就有数据了)
         const nodesRes = await axios.get(`${this.apiBaseUrl}/api/nodes`);
-       win.nodes = nodesRes.data || [];  // 👈 直接使用 data,不是 data.nodes
+       win.nodes = nodesRes.data || [];
 
         // 加载所有策略
         const policiesRes = await axios.get(`${this.apiBaseUrl}/api/ec_policies`);
@@ -2541,14 +2451,14 @@ async deleteECConfig(win) {
             icon: '📊',
             width: 1000,
             height: 700,
-            // 👇 新增状态
+
             monitorView: 'overview', // 'overview' 或 'detail'
             nodes: [],
             selectedNodeId: null,
             selectedNodeStats: null,
             loading: true,
         });
-        this.loadMonitorOverview(win); // 调用新的加载函数
+        this.loadMonitorOverview(win);
         this.showStartMenu = false;
     },
 
@@ -2752,12 +2662,10 @@ openFileManager() {
     }
 
     const win = {
-
-        crossPoolVolumes: [],          // 跨节点池的逻辑卷
-selectedCrossPoolVolume: null, // 选中的跨节点池逻辑卷
-        crossPools: [],           // 跨节点存储池列表
-selectedCrossPool: null,  // 选中的跨节点池
-crossPoolVolumes: [],     // 跨节点池的逻辑卷
+        crossPoolVolumes: [],
+        selectedCrossPoolVolume: null,
+        crossPools: [],
+        selectedCrossPool: null,
         showPreview: false,
         previewFile: null,
         id: Date.now(),
@@ -2822,14 +2730,14 @@ async loadFmCrossPools(win) {
             params: { subpath: vol.name }
         });
         win.fmFiles = (res.data.files || []).map(f => ({
-            id: f.id,              // 添加这行
+            id: f.id,
             name: f.filename,
             is_dir: false,
             size: f.file_size,
             path: f.filepath,
             type: 'cross-pool-file',
             nodeId: f.node_id,
-            mtime: f.created_at    // 添加这行（用于显示时间）
+            mtime: f.created_at
         }));
     } catch (e) {
         win.fmFiles = [];
@@ -3118,31 +3026,11 @@ toggleFileSelect(win, file) {
     }
 },
 
-getFileIcon(filename) {
-    const ext = filename.split('.').pop()?.toLowerCase();
-    const icons = {
-        'pdf': '📕', 'doc': '📘', 'docx': '📘', 'xls': '📗', 'xlsx': '📗',
-        'ppt': '📙', 'pptx': '📙', 'txt': '📄', 'md': '📝',
-        'jpg': '🖼️', 'jpeg': '🖼️', 'png': '🖼️', 'gif': '🖼️', 'webp': '🖼️',
-        'mp4': '🎬', 'avi': '🎬', 'mkv': '🎬', 'mov': '🎬',
-        'mp3': '🎵', 'wav': '🎵', 'flac': '🎵',
-        'zip': '📦', 'rar': '📦', '7z': '📦', 'tar': '📦', 'gz': '📦',
-        'js': '📜', 'py': '🐍', 'html': '🌐', 'css': '🎨', 'json': '📋'
-    };
-    return icons[ext] || '📄';
-},
-
 formatDate(timestamp) {
     if (!timestamp) return '';
-    // 兼容 Unix 时间戳和日期字符串
-    let d;
-    if (typeof timestamp === 'number') {
-        d = new Date(timestamp * 1000);
-    } else {
-        d = new Date(timestamp);
-    }
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString() + ' ' + d.toLocaleTimeString().slice(0, 5);
+    const date = new Date(typeof timestamp === 'number' ? timestamp * 1000 : timestamp);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString().slice(0, 5);
 },
 async handleFmUpload(event, win) {
     const files = event.target.files;
@@ -3189,12 +3077,11 @@ async handleFmUpload(event, win) {
     }
 
     // 单节点EC上传
-   // 单节点EC上传
 if (win.selectedVolumeType === 'single-ec' && win.selectedFmNode) {
     for (const file of files) {
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('target', win.selectedFmNode.id);  // 添加这行
+        formData.append('target', win.selectedFmNode.id);
 
         try {
             await axios.post(`${this.apiBaseUrl}/api/ec_upload`, formData, {  // 修改这行
@@ -3791,7 +3678,6 @@ saveIconLayout() {
 
         const email = prompt(`(可选) 请输入 ${username} 的邮箱:`);
 
-        // 👇 【修改】允许选择 'guest' 角色
         const role = prompt("请输入角色 (admin, user 或 guest):", "user");
         if (role !== 'admin' && role !== 'user' && role !== 'guest') {
             alert("角色必须是 'admin', 'user' 或 'guest'");
@@ -3803,7 +3689,7 @@ saveIconLayout() {
             password: password,
             email: email || '',
             role: role,
-            // 👇 【新增】根据角色自动设置文件权限
+
             file_permission: this.getPermissionByRole(role)
         };
 
@@ -3843,11 +3729,10 @@ async updateNodePolicy(nodeId, policy) {
 },
     async updateUser(window, user) {
         const email = prompt(`请输入 ${user.username} 的新邮箱:`, user.email);
-        // 👇 【修改】允许输入 'guest'
+
         const role = prompt(`请输入 ${user.username} 的新角色 (admin, user 或 guest):`, user.role);
         const status = prompt(`请输入 ${user.username} 的状态 (active 或 deleted):`, user.status);
 
-        // 👇 【修改】校验角色
         if (!role || (role !== 'admin' && role !== 'user' && role !== 'guest')) {
             alert("角色必须是 'admin', 'user' 或 'guest'");
             return;
@@ -3862,7 +3747,7 @@ async updateNodePolicy(nodeId, policy) {
             email: email || '',
             role: role,
             status: status,
-            // 👇 【新增】根据新角色自动设置文件权限
+
             file_permission: this.getPermissionByRole(role)
         };
 
@@ -4207,7 +4092,7 @@ async decryptDisk(window, nodeId, mount) {
     const res = await axios.post(`${this.apiBaseUrl}/api/encryption/disk/decrypt`, {
       node_id: nodeId,
       mount: mount,
-      password: password  // ✅ 现在有定义了
+      password: password
     });
     if (res.data.success) {
       alert('✅ 磁盘已永久解密');
@@ -4381,7 +4266,6 @@ openAboutDialog() {
 
         try {
             if (this.groupDialogMode === 'create') {
-                // 创建分组
                 // 创建分组
 // 创建分组
 const res = await axios.post(`${this.apiBaseUrl}/api/node-groups`, {

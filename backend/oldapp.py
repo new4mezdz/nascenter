@@ -12,39 +12,32 @@ from flask import g
 NGROK_PATH = Path(__file__).with_name('ngrok.exe')
 ngrok_url_global = None
 FLASK_PORT = 8080
-# ✅ 获取项目根目录(nascenter 文件夹)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND_DIR = os.path.join(BASE_DIR, 'frontend')
 AVATAR_DIR = os.path.join(FRONTEND_DIR, 'avatars')
 os.makedirs(AVATAR_DIR, exist_ok=True)
 app = Flask(__name__,
-            static_folder=FRONTEND_DIR,  # ✅ 指向 frontend 文件夹
-            static_url_path='')  # ✅ 静态文件路径为根路径
+            static_folder=FRONTEND_DIR,
+            static_url_path='')
 CORS(app,
      supports_credentials=True,
      origins=['http://127.0.0.1:8080', 'http://localhost:8080',
               'http://127.0.0.1:5000', 'http://localhost:5000'],
      allow_headers=['Content-Type', 'Authorization'],
      methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
-app.secret_key = 'your-secret-key-change-this-in-production'  # ← 添加密钥
+app.secret_key = 'your-secret-key-change-this-in-production'
 
 
-# ✅✅✅ 添加这 4 行 ✅✅✅
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_SECURE'] = False
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=7)
 app.config['SESSION_COOKIE_PATH'] = '/'
 app.config['SESSION_COOKIE_DOMAIN'] = None
-app.config['SESSION_COOKIE_NAME'] = 'nas_session'  # 添加这行,使用自定义名称
-# ✅✅✅ 添加结束 ✅✅✅
-
-# nascenter/backend/oldapp.py
+app.config['SESSION_COOKIE_NAME'] = 'nas_session'
 
 import jwt
-from datetime import datetime, timedelta
 
-# 在文件开头添加
 ACCESS_TOKEN_SECRET = 'your-access-token-secret-key'  # 应该和客户端共享
 
 from functools import wraps
@@ -111,7 +104,7 @@ def load_nodes_config():
         return [
             {
                 "id": node['node_id'],
-                "name": node['node_id'],  # 可以后续添加 name 字段
+                "name": node['node_id'],
                 "ip": node['ip'],
                 "port": node['port'],
                 "type": "remote",
@@ -283,14 +276,14 @@ def get_all_nodes():
             disk_row = cursor.fetchone()
             total_storage = disk_row['total_storage'] if disk_row['total_storage'] else 0
 
-            # ✅ 监控数据初始化
+            # 监控数据初始化
             cpu_usage = 0
             memory_usage = 0
             disk_usage = 0
             used_storage = 0
             cpu_temp = 0
 
-            # ✅ 实时检测节点在线状态 + 获取监控数据(合并为一次请求)
+            # 实时检测节点在线状态 + 获取监控数据(合并为一次请求)
             if status == 'online':
                 try:
                     stats_url = f"http://{row['ip']}:{row['port']}/api/system-stats"
@@ -422,7 +415,6 @@ def get_node_info(node_id):
     except Exception as e:
         print(f"[ERROR] 获取节点信息失败: {e}")
         return jsonify({'error': str(e)}), 500
-# ========== [新增] 分享代理路由 ==========
 @app.route('/api/internal/test-connection', methods=['POST'])
 def test_connection():
     """测试连接接口 - 供客户端配置向导使用"""
@@ -447,17 +439,17 @@ def test_connection():
 @app.route('/share/<node_id>/<local_token>', methods=['GET', 'POST'])
 def proxy_share_request(node_id, local_token):
     """
-    [新增] 代理公网分享链接到局域网节点
+    代理公网分享链接到局域网节点
     捕获 /share/node-5/token_abc123 这样的请求
     """
-    print(f"[DEBUG] 收到分享请求: node_id={node_id}, token={local_token}")  # ✅ 添加
+    print(f"[DEBUG] 收到分享请求: node_id={node_id}, token={local_token}")
 
     # 1. 查找节点配置
     node_config = get_node_config_by_id(node_id)
-    print(f"[DEBUG] 节点配置: {node_config}")  # ✅ 添加
+    print(f"[DEBUG] 节点配置: {node_config}")
 
     if not node_config:
-        print(f"[DEBUG] 节点不存在: {node_id}")  # ✅ 添加
+        print(f"[DEBUG] 节点不存在: {node_id}")
         return jsonify({"error": "分享节点不存在"}), 404
 
     # 2. 构建内部节点 URL
@@ -477,7 +469,7 @@ def proxy_share_request(node_id, local_token):
                 target_url,
                 params=request.args,  # 传递URL查询参数
                 headers=req_headers,
-                stream=True,  # 关键：开启流式传输
+                stream=True,
                 timeout=30
             )
         elif request.method == 'POST':
@@ -574,7 +566,6 @@ def fetch_node_data(node_config, timeout=3):
         info_data = info_response.json()
         stats_data = stats_response.json()
 
-        # 3. 合并数据 (✅ 核心修改在这里)
         return {
             "id": node_config["id"],
             "name": info_data.get("name", node_config["name"]),
@@ -586,8 +577,6 @@ def fetch_node_data(node_config, timeout=3):
             "disk_usage": stats_data.get("disk_percent", 0),
             "total_storage": int(stats_data.get("disk_total_gb", 0)),
             "used_storage": int(stats_data.get("disk_used_gb", 0)),
-            # 👇 [核心修改] 从节点的统计信息中读取 cpu_temp_celsius 字段
-            #    并将其赋值给前端需要的 cpu_temp 字段
             "cpu_temp": stats_data.get("cpu_temp_celsius", 0),
             "last_updated": datetime.now().isoformat()
         }
@@ -618,7 +607,6 @@ def create_offline_node(node_config, reason="unknown"):
         "disk_usage": 0,
         "total_storage": 0,
         "used_storage": 0,
-        # 👇 确保离线时也有默认的温度字段
         "cpu_temp": 0,
         "last_updated": datetime.now().isoformat(),
         "offline_reason": reason
@@ -635,7 +623,7 @@ def init_db():
     if 'avatar' not in columns:
         cursor.execute('ALTER TABLE users ADD COLUMN avatar TEXT DEFAULT ""')
 
-    # 👇 用户表
+    # 用户表
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -651,7 +639,7 @@ def init_db():
         )
     ''')
 
-    # 👇 节点分组表
+    # 节点分组表
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS node_groups (
             group_id TEXT PRIMARY KEY,
@@ -664,7 +652,7 @@ def init_db():
         )
     ''')
 
-    # 👇 节点策略表
+    # 节点策略表
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS node_policies (
             node_id TEXT PRIMARY KEY,
@@ -672,7 +660,7 @@ def init_db():
         )
     ''')
 
-    # 👇 节点访问请求表
+    # 节点访问请求表
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS access_requests (
             request_id TEXT PRIMARY KEY,
@@ -690,7 +678,7 @@ def init_db():
         )
     ''')
 
-    # 👇 新增：磁盘表（用于加密管理）
+    # 磁盘加密记录
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS disks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -703,7 +691,7 @@ def init_db():
         )
     ''')
 
-    # 👇 节点表
+    # 节点表
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS nodes (
             node_id TEXT PRIMARY KEY,
@@ -714,7 +702,7 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
-    # 👇 默认管理员
+    # 默认管理员
     cursor.execute('''
         INSERT OR IGNORE INTO users (username, password_hash, role, email)
         VALUES ('admin', '123', 'admin', 'admin@nas.local')
@@ -744,7 +732,6 @@ def init_db():
 
 
 
-import requests
 
 @app.route('/api/nodes/initialize', methods=['POST'])
 def initialize_node():
@@ -887,7 +874,7 @@ def login():
 
     # 验证密码
     if user and user['password_hash'] == password:
-        # ✅ 设置永久 session (使用 7 天有效期)
+        # 设置永久 session (使用 7 天有效期)
         session.permanent = True
 
         # 登录成功,保存到 session
@@ -1020,7 +1007,7 @@ def check_auth():
 @app.route('/api/internal/authenticate-user', methods=['POST'])
 def internal_authenticate_user():
     """
-    [新增] 内部认证 API
+    内部认证 API
     此接口仅供 NAS 节点客户端调用。
     节点客户端将用户提交的用户名和密码发送到这里进行验证。
     """
@@ -1065,7 +1052,6 @@ def internal_authenticate_user():
 # ... (在 login_required 函数之后) ...
 
 
-from functools import wraps
 
 # 定义权限级别 (数字越大,权限越高)
 PERM_READONLY = 1
@@ -1164,7 +1150,6 @@ def rename_node(node_id):
     if not new_name:
         return jsonify({'error': '节点名称不能为空'}), 400
 
-    # 1. [修改] 加载持久化配置
     config = load_nodes_config()
     node_in_config = next((n for n in config if n['id'] == node_id), None)
 
@@ -1172,14 +1157,13 @@ def rename_node(node_id):
         # 如果连配置文件里都没有，那才是真的"节点不存在"
         return jsonify({'error': '节点不存在于配置文件中'}), 404
 
-    # 2. [修改] 更新持久化配置
     old_name = node_in_config['name']
     node_in_config['name'] = new_name
-    save_nodes_config(config) # 关键：保存回 nodes_config.json
+    save_nodes_config(config)
 
     print(f"[配置] 节点 {node_id} 已从 '{old_name}' 持久化重命名为 '{new_name}'")
 
-    # 3. [保留] 检查并更新内存中的活跃节点 (如果它在线的话)
+    # 在线节点还需要同步内存记录。
     if node_id in ACTIVE_NODES:
         ACTIVE_NODES[node_id]['name'] = new_name
         print(f"[内存] 活跃节点 {node_id} 已同步重命名")
@@ -1425,7 +1409,6 @@ def update_request_status(request_id, status, **kwargs):
     conn.close()
 
 
-# 修改后的 API
 @app.route('/api/node-groups/<group_id>', methods=['PUT'])
 @login_required
 @admin_required
@@ -1495,7 +1478,7 @@ def update_user_node_access(user_id):
 def get_node_monitor_stats(node_id):
     """获取单个节点的完整系统监控数据"""
     try:
-        # ✅ 从数据库获取节点信息
+        # 从数据库获取节点信息
         db = get_db()
         cursor = db.cursor()
         cursor.execute('SELECT ip, port FROM nodes WHERE node_id = ?', (node_id,))
@@ -1624,7 +1607,7 @@ def create_access_request():
     username = session.get('username')
     user_id = session.get('user_id')
 
-    # ✅ 直接在管理端数据库中更新用户权限
+    # 直接在管理端数据库中更新用户权限
     try:
         conn = sqlite3.connect('nas_center.db')
         cursor = conn.cursor()
@@ -1822,7 +1805,7 @@ def decrypt_disk():
     data = request.get_json()
     node_id = data.get('node_id')
     mount = data.get('mount')
-    password = data.get('password')   # ✅ 补上密码
+    password = data.get('password')
 
     if not (node_id and mount and password):
         return jsonify({"success": False, "error": "参数不完整"}), 400
@@ -1930,7 +1913,7 @@ def encrypt_disk():
 
     # ---------------- 发起请求 ----------------
     try:
-        # ✅ 管理端发起调用，交给客户端执行实际文件加密
+        # 管理端发起调用，交给客户端执行实际文件加密
         payload = {"drive": mount, "password": password}
         headers = {"X-NAS-Secret": NAS_SHARED_SECRET}
 
@@ -2039,7 +2022,7 @@ def unlock_disk():
         if res.status_code == 200:
             result = res.json()
             if result.get("success"):
-                # ✅ 节点成功执行解锁，更新数据库状态
+                # 节点成功执行解锁，更新数据库状态
                 conn = sqlite3.connect("nas_center.db")
                 cursor = conn.cursor()
                 cursor.execute(
@@ -2067,7 +2050,7 @@ def unlock_disk():
         print(f"[管理端] 解锁磁盘异常: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
-# ========== [新增] 客户端权限查询接口 ==========
+# 客户端权限查询
 
 @app.route('/api/internal/get-user-permission', methods=['POST'])
 def get_user_permission():
@@ -2114,7 +2097,6 @@ def get_user_permission():
         return jsonify({"success": False, "message": "数据库错误"}), 500
 
 
-# ========== [新增] 代理到客户端的请求 ==========
 @app.route('/api/nodes/register', methods=['POST'])
 def register_node():
     """客户端节点注册"""
@@ -2238,7 +2220,7 @@ def proxy_to_node(node_id, api_path):
 @login_required
 def get_access_requests():
     """
-    [新增] 获取当前用户的访问申请列表
+    获取当前用户的访问申请列表
     """
     user_id = session['user_id']
 
@@ -2257,7 +2239,7 @@ def get_access_requests():
 @app.route('/api/internal/access-approved', methods=['POST'])
 def access_approved():
     """
-    [新增] 接收来自节点的批准通知
+    接收来自节点的批准通知
     当节点管理员批准访问申请时，节点会调用这个 API
     """
     # 验证请求来源
@@ -2290,7 +2272,7 @@ def access_approved():
 @app.route('/api/internal/access-rejected', methods=['POST'])
 def access_rejected():
     """
-    [新增] 接收来自节点的拒绝通知
+    接收来自节点的拒绝通知
     当节点管理员拒绝访问申请时，节点会调用这个 API
     """
     # 验证请求来源
@@ -3008,7 +2990,7 @@ def save_node_ec_config(node_id):
         response = requests.post(
             f"http://{node_ip}:{node_port}/api/ec_config",
             json=request.json,
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},  # 👈 添加这行
+            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
             timeout=10
         )
 
@@ -3043,7 +3025,7 @@ def delete_node_ec_config(node_id):
         # 删除节点配置
         response = requests.delete(
             f"http://{node_ip}:{node_port}/api/ec_config",
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},  # 👈 添加这行
+            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
             timeout=10
         )
 
@@ -3200,7 +3182,7 @@ def api_change_password():
     except Exception as e:
         print(f"[ERROR] change_password: {e}")
         return jsonify({'error': f'服务器错误: {str(e)}'}), 500
-# ========== 新增:代理页面访问路由 ==========
+# 节点页面代理
 @app.route('/api/verify-access-token', methods=['POST'])
 def verify_access_token():
     """验证访问令牌"""
@@ -3291,7 +3273,7 @@ def verify_access_token():
             traceback.print_exc()
             return jsonify({'error': f'访问分享失败: {str(e)}'}), 500
 @app.route('/proxy/node/<node_id>/<path:subpath>', methods=['GET', 'POST', 'PUT', 'DELETE'])
-def proxy_to_node_page(node_id, subpath):  # 👈 改了函数名
+def proxy_to_node_page(node_id, subpath):
     """
     代理到客户端节点的页面请求(包括desktop页面和静态资源)
     用于在外网访问内网节点
