@@ -1,13 +1,13 @@
-# admin_routes.py - 管理员专用路由
+import logging
 from flask import Blueprint, jsonify, request, session
 import sqlite3
-import re
-import os
 import uuid
 from datetime import datetime
 from auth import login_required, admin_required
-from common import get_db, get_node_config_by_id
-from config import NAS_SHARED_SECRET
+from common import get_node_config_by_id
+import config
+
+logger = logging.getLogger(__name__)
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -19,10 +19,7 @@ access_requests = {}
 @login_required
 @admin_required
 def update_shared_secret():
-    """更新 NAS 通信密钥"""
-    from flask import current_app
-    BASE_DIR = current_app.config.get('BASE_DIR')
-
+    """修改与节点通信的共享密钥，写入 config.ini 并立即生效。"""
     data = request.json
     new_secret = data.get('secret')
 
@@ -33,24 +30,9 @@ def update_shared_secret():
         return jsonify({'success': False, 'error': '密钥长度建议至少6位'}), 400
 
     try:
-        config_path = os.path.join(BASE_DIR, 'config.py')
+        config.save_shared_secret(new_secret)
 
-        with open(config_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-
-        new_content = re.sub(
-            r'NAS_SHARED_SECRET\s*=\s*["\'].*?["\']',
-            f'NAS_SHARED_SECRET = "{new_secret}"',
-            content
-        )
-
-        with open(config_path, 'w', encoding='utf-8') as f:
-            f.write(new_content)
-
-        global NAS_SHARED_SECRET
-        NAS_SHARED_SECRET = new_secret
-
-        print(f"[系统] 通信密钥已由管理员更新")
+        logger.info(f"[系统] 通信密钥已由管理员更新")
 
         return jsonify({
             'success': True,
@@ -58,7 +40,7 @@ def update_shared_secret():
         })
 
     except Exception as e:
-        print(f"[Update Secret Error] {e}")
+        logger.warning(f"[Update Secret Error] {e}")
         return jsonify({'success': False, 'error': f'写入配置文件失败: {str(e)}'}), 500
 
 
@@ -69,7 +51,7 @@ def test_connection():
         data = request.json
         shared_secret = data.get('shared_secret')
 
-        if shared_secret != NAS_SHARED_SECRET:
+        if shared_secret != config.NAS_SHARED_SECRET:
             return jsonify({'success': False, 'error': '共享密钥不正确'}), 401
 
         return jsonify({
@@ -86,8 +68,8 @@ def test_connection():
 def get_user_permission():
     """供客户端查询用户权限"""
     secret = request.headers.get('X-NAS-Secret')
-    if secret != NAS_SHARED_SECRET:
-        print(f"[WARN] 未授权的权限查询请求")
+    if secret != config.NAS_SHARED_SECRET:
+        logger.warning(f"未授权的权限查询请求")
         return jsonify({"success": False, "message": "未授权的请求"}), 403
 
     data = request.json
@@ -97,7 +79,7 @@ def get_user_permission():
         return jsonify({"success": False, "message": "缺少用户名"}), 400
 
     try:
-        conn = sqlite3.connect('nas_center.db')
+        conn = sqlite3.connect(config.DATABASE_PATH)
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         cursor.execute(
@@ -108,27 +90,27 @@ def get_user_permission():
         conn.close()
 
         if user:
-            print(f"[AUTH] 查询用户 {username} 权限: {user['file_permission']}")
+            logger.info(f"[AUTH] 查询用户 {username} 权限: {user['file_permission']}")
             return jsonify({
                 "success": True,
                 "role": user['role'],
                 "file_permission": user['file_permission']
             })
         else:
-            print(f"[WARN] 用户 {username} 不存在或已禁用")
+            logger.warning(f"用户 {username} 不存在或已禁用")
             return jsonify({"success": False, "message": "用户不存在"}), 404
     except Exception as e:
-        print(f"[ERROR] 查询用户权限失败: {e}")
+        logger.error(f"查询用户权限失败: {e}")
         return jsonify({"success": False, "message": "数据库错误"}), 500
 
 
-# ========== 白名单管理 API ==========
+# 白名单管理 API
 @admin_bp.route('/api/admin/whitelist', methods=['GET'])
 @login_required
 @admin_required
 def get_whitelist():
     """获取白名单"""
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute('''
@@ -147,7 +129,7 @@ def get_whitelist():
 def add_to_whitelist():
     """添加用户到白名单"""
     user_id = request.json.get('user_id')
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     cursor = conn.cursor()
     try:
         cursor.execute('INSERT INTO whitelist_users (user_id) VALUES (?)', (user_id,))
@@ -164,7 +146,7 @@ def add_to_whitelist():
 @admin_required
 def remove_from_whitelist(user_id):
     """从白名单移除用户"""
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     cursor = conn.cursor()
     cursor.execute('DELETE FROM whitelist_users WHERE user_id = ?', (user_id,))
     conn.commit()
@@ -172,7 +154,7 @@ def remove_from_whitelist(user_id):
     return jsonify({"success": True})
 
 
-# ========== 访问申请管理 API ==========
+# 访问申请管理 API
 @admin_bp.route('/api/access-requests', methods=['POST'])
 @login_required
 def create_access_request():
@@ -193,7 +175,7 @@ def create_access_request():
     user_id = session.get('user_id')
 
     try:
-        conn = sqlite3.connect('nas_center.db')
+        conn = sqlite3.connect(config.DATABASE_PATH)
         cursor = conn.cursor()
 
         cursor.execute(
@@ -204,7 +186,7 @@ def create_access_request():
         conn.commit()
         conn.close()
 
-        print(f"[自动批准] 用户 {username} 已自动获得节点 {node_config['name']} 的 {permission} 权限")
+        logger.info(f"[自动批准] 用户 {username} 已自动获得节点 {node_config['name']} 的 {permission} 权限")
 
         return jsonify({
             "success": True,
@@ -214,7 +196,7 @@ def create_access_request():
         })
 
     except Exception as e:
-        print(f"[错误] 自动批准失败: {e}")
+        logger.warning(f"自动批准失败: {e}")
         return jsonify({
             "success": False,
             "message": f"自动批准失败: {str(e)}"
@@ -256,7 +238,7 @@ def access_approved():
     access_requests[request_id]['status'] = 'approved'
     access_requests[request_id]['approved_at'] = datetime.now().isoformat()
 
-    print(f"[访问申请] 用户 {username} 对节点 {node_id} 的访问申请已被批准")
+    logger.info(f"[访问申请] 用户 {username} 对节点 {node_id} 的访问申请已被批准")
 
     return jsonify({
         "success": True,
@@ -284,7 +266,7 @@ def access_rejected():
     access_requests[request_id]['rejected_at'] = datetime.now().isoformat()
     access_requests[request_id]['reject_reason'] = reason
 
-    print(f"[访问申请] 用户 {username} 对节点 {node_id} 的访问申请已被拒绝: {reason}")
+    logger.warning(f"[访问申请] 用户 {username} 对节点 {node_id} 的访问申请已被拒绝: {reason}")
 
     return jsonify({
         "success": True,
@@ -298,7 +280,7 @@ def get_audit_logs():
     return jsonify([])
 
 
-# ============ 客户端同步推送 ============
+# 客户端同步推送
 import requests
 
 @admin_bp.route('/api/admin/node-files/<node_id>', methods=['GET'])
@@ -313,13 +295,12 @@ def get_node_client_files(node_id):
     try:
         resp = requests.get(
             f"http://{node_config['ip']}:{node_config['port']}/api/client-files",
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=30
         )
         return jsonify(resp.json()), resp.status_code
     except Exception as e:
         return jsonify({'error': f'获取文件列表失败: {str(e)}'}), 500
-
 
 
 @admin_bp.route('/api/admin/sync-client', methods=['POST'])
@@ -342,7 +323,7 @@ def sync_client():
     if not source:
         return jsonify({'error': '源节点不存在'}), 404
 
-    # 1. 从源节点拉取代码包
+    # 从源节点拉取代码包
     try:
         export_url = f"http://{source['ip']}:{source['port']}/api/export-client"
         params = {}
@@ -352,7 +333,7 @@ def sync_client():
         resp = requests.get(
             export_url,
             params=params,
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=120
         )
         if resp.status_code != 200:
@@ -362,7 +343,7 @@ def sync_client():
     except Exception as e:
         return jsonify({'error': f'连接源节点失败: {str(e)}'}), 500
 
-    # 2. 推送到各目标节点
+    # 推送到各目标节点
     results = {}
     for target_id in target_ids:
         if target_id == source_id:
@@ -379,7 +360,7 @@ def sync_client():
                 f"http://{target['ip']}:{target['port']}/api/receive-update",
                 files={'package': ('client.tar.gz', package_data)},
                 data={'backup': '1' if backup else '0'},
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=180
             )
             results[target_id] = resp.json()

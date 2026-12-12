@@ -1,3 +1,6 @@
 *.json
 *.db
 frontend/images/help/
+__pycache__/
+*.pyc
+backend/config.ini

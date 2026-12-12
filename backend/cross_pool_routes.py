@@ -1,13 +1,13 @@
-# cross_pool_routes.py - 跨节点存储池路由
+import logging
 from flask import Blueprint, request, jsonify, session
-import sqlite3
 import json
 import requests
 import random
-from datetime import datetime
 from auth import login_required, admin_required
 from common import get_db_connection
-from config import NAS_SHARED_SECRET
+import config
+
+logger = logging.getLogger(__name__)
 
 cross_pool_bp = Blueprint('cross_pool', __name__)
 
@@ -58,9 +58,10 @@ def init_cross_pool_tables():
                 pool_id INTEGER NOT NULL,
                 name TEXT NOT NULL,
                 display_name TEXT,
-                icon TEXT DEFAULT '📁',
+                icon TEXT DEFAULT 'folder',
                 strategy TEXT DEFAULT 'largest_free',
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                quota INTEGER DEFAULT 0,
                 FOREIGN KEY (pool_id) REFERENCES cross_node_pools(id),
                 UNIQUE(pool_id, name)
             )
@@ -79,12 +80,18 @@ def init_cross_pool_tables():
             completed_at DATETIME
         )
     ''')
+
+    # 早期创建的逻辑卷表没有 quota 列
+    cursor.execute('PRAGMA table_info(cross_pool_volumes)')
+    if 'quota' not in [col[1] for col in cursor.fetchall()]:
+        cursor.execute('ALTER TABLE cross_pool_volumes ADD COLUMN quota INTEGER DEFAULT 0')
+
     conn.commit()
     conn.close()
-    print("[跨节点池] 数据表初始化完成")
+    logger.info("[跨节点池] 数据表初始化完成")
 
 
-# ========== 池管理 API ==========
+# 池管理 API
 
 @cross_pool_bp.route('/api/cross-pools', methods=['GET'])
 @login_required
@@ -296,7 +303,7 @@ def delete_pool(pool_id):
                 resp = requests.post(
                     f"http://{node_info['ip']}:{node_info['port']}/api/internal/delete-dir",
                     json={'path': f"{disk_path}/cross_pool"},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=60
                 )
                 deleted_results.append({
@@ -342,7 +349,7 @@ def delete_pool(pool_id):
 
     return jsonify(result)
 
-# ========== 池状态/统计 ==========
+# 池状态/统计
 
 @cross_pool_bp.route('/api/cross-pools/<int:pool_id>/stats', methods=['GET'])
 @login_required
@@ -420,7 +427,7 @@ def pool_disk_status(pool_id):
             resp = requests.get(
                 f"http://{node[0]}:{node[1]}/api/disk-info",
                 params={'path': disk_path},
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=5
             )
             if resp.status_code == 200:
@@ -448,9 +455,9 @@ def pool_disk_status(pool_id):
     return jsonify({'disks': disk_status})
 
 
-# ========== 分配策略 ==========
+# 分配策略
 
-def select_disk_by_strategy(pool_id):
+def select_disk_by_strategy(pool_id, override_strategy=None):
     """根据策略选择目标磁盘"""
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -466,7 +473,7 @@ def select_disk_by_strategy(pool_id):
         conn.close()
         return None, '池不存在或未激活'
 
-    strategy = row[0]
+    strategy = override_strategy or row[0]  # 优先使用传入的策略
     disks = json.loads(row[1]) if row[1] else []
     rr_index = row[2] or 0
 
@@ -490,7 +497,7 @@ def select_disk_by_strategy(pool_id):
                 resp = requests.get(
                     f"http://{node[0]}:{node[1]}/api/disk-info",
                     params={'path': disk_info.get('disk')},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=3
                 )
                 if resp.status_code == 200:
@@ -528,7 +535,7 @@ def select_disk_by_strategy(pool_id):
                 resp = requests.get(
                     f"http://{node[0]}:{node[1]}/api/disk-info",
                     params={'path': disk_info.get('disk')},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=3
                 )
                 if resp.status_code == 200:
@@ -547,7 +554,7 @@ def select_disk_by_strategy(pool_id):
     return selected, None
 
 
-# ========== 上传/下载指路 ==========
+# 上传/下载指路
 
 @cross_pool_bp.route('/api/cross-pools/<int:pool_id>/upload-request', methods=['POST'])
 @login_required
@@ -555,11 +562,21 @@ def request_upload(pool_id):
     """请求上传文件 - 返回目标节点信息"""
     data = request.json
     filename = data.get('filename')
-    file_size = data.get('size', 0)
+    file_size = to_byte_count(data.get('size'))
     subpath = data.get('subpath', '')
 
     if not filename:
         return jsonify({'error': '缺少文件名'}), 400
+    if file_size is None:
+        return jsonify({'error': '文件大小无效'}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    volume = find_volume(cursor, pool_id, subpath)
+    quota_message = quota_exceeded_message(cursor, pool_id, volume, file_size)
+    conn.close()
+    if quota_message:
+        return jsonify({'error': quota_message}), 400
 
     # 根据策略选择目标磁盘
     disk_info, error = select_disk_by_strategy(pool_id)
@@ -666,7 +683,7 @@ def request_download(pool_id):
     })
 
 
-# ========== 文件列表 ==========
+# 文件列表
 
 @cross_pool_bp.route('/api/cross-pools/<int:pool_id>/files', methods=['GET'])
 @login_required
@@ -741,11 +758,11 @@ def delete_file(pool_id, file_id):
             requests.post(
                 f"http://{node[0]}:{node[1]}/api/internal/delete",
                 json={'path': real_path},
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=10
             )
         except Exception as e:
-            print(f"[跨节点池] 删除节点文件失败: {e}")
+            logger.warning(f"[跨节点池] 删除节点文件失败: {e}")
 
     # 删除元数据
     cursor.execute('DELETE FROM cross_pool_files WHERE id = ?', (file_id,))
@@ -755,7 +772,53 @@ def delete_file(pool_id, file_id):
     return jsonify({'success': True})
 
 
-# ========== 逻辑卷管理 ==========
+# 逻辑卷管理
+
+def to_byte_count(value):
+    """把字节数转成非负整数。空值按 0 处理，无法解析或为负数时返回 None。"""
+    if value in (None, ''):
+        return 0
+    try:
+        count = int(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return count if count >= 0 else None
+
+
+def find_volume(cursor, pool_id, subpath):
+    """上传路径的第一段是逻辑卷名。返回 (name, strategy, quota)，不在卷内时返回 None。"""
+    name = (subpath or '').strip('/').split('/', 1)[0]
+    if not name:
+        return None
+    cursor.execute(
+        'SELECT name, strategy, quota FROM cross_pool_volumes WHERE pool_id = ? AND name = ?',
+        (pool_id, name)
+    )
+    return cursor.fetchone()
+
+
+def volume_usage(cursor, pool_id, volume_name):
+    """返回逻辑卷的 (文件数, 已用字节数)。"""
+    prefix = volume_name + '/'
+    cursor.execute('''
+        SELECT COUNT(*), COALESCE(SUM(file_size), 0) FROM cross_pool_files
+        WHERE pool_id = ? AND substr(filepath, 1, length(?)) = ?
+    ''', (pool_id, prefix, prefix))
+    count, used = cursor.fetchone()
+    return count, used
+
+
+def quota_exceeded_message(cursor, pool_id, volume, incoming_size):
+    """再写入 incoming_size 字节会超出卷配额时返回提示，否则返回 None。配额为 0 表示不限制。"""
+    if not volume or not volume[2]:
+        return None
+    quota = volume[2]
+    _, used = volume_usage(cursor, pool_id, volume[0])
+    if used + incoming_size <= quota:
+        return None
+    return (f"超出逻辑卷配额限制（已用 {used / 1024 ** 3:.2f} GB / 配额 {quota / 1024 ** 3:.2f} GB，"
+            f"本次上传 {incoming_size / 1024 ** 2:.2f} MB）")
+
 
 @cross_pool_bp.route('/api/cross-pools/<int:pool_id>/volumes', methods=['GET'])
 @login_required
@@ -771,21 +834,27 @@ def list_volumes(pool_id):
         return jsonify({'error': '池不存在'}), 404
 
     cursor.execute('''
-        SELECT name, display_name, icon, strategy, created_at
+        SELECT name, display_name, icon, strategy, created_at, quota
         FROM cross_pool_volumes
         WHERE pool_id = ?
         ORDER BY created_at
     ''', (pool_id,))
     rows = cursor.fetchall()
-    conn.close()
 
-    volumes = [{
-        'name': row[0],
-        'display_name': row[1],
-        'icon': row[2],
-        'strategy': row[3],
-        'created_at': row[4]
-    } for row in rows]
+    volumes = []
+    for row in rows:
+        file_count, total_size = volume_usage(cursor, pool_id, row[0])
+        volumes.append({
+            'name': row[0],
+            'display_name': row[1],
+            'icon': row[2],
+            'strategy': row[3],
+            'created_at': row[4],
+            'quota': row[5] or 0,
+            'file_count': file_count,
+            'total_size': total_size
+        })
+    conn.close()
 
     return jsonify(volumes)
 
@@ -798,8 +867,9 @@ def create_volume(pool_id):
     data = request.json
     name = data.get('name')
     display_name = data.get('display_name', name)
-    icon = data.get('icon', '📁')
+    icon = data.get('icon', 'folder')
     strategy = data.get('strategy', 'largest_free')
+    quota = to_byte_count(data.get('quota'))
 
     if not name:
         return jsonify({'error': '卷名称不能为空'}), 400
@@ -807,6 +877,9 @@ def create_volume(pool_id):
     valid_strategies = ['largest_free', 'round_robin', 'balanced']
     if strategy not in valid_strategies:
         return jsonify({'error': '无效的策略'}), 400
+
+    if quota is None:
+        return jsonify({'error': '容量上限必须是不小于 0 的数字'}), 400
 
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -824,9 +897,9 @@ def create_volume(pool_id):
         return jsonify({'error': '卷名称已存在'}), 400
 
     cursor.execute('''
-        INSERT INTO cross_pool_volumes (pool_id, name, display_name, icon, strategy)
-        VALUES (?, ?, ?, ?, ?)
-    ''', (pool_id, name, display_name, icon, strategy))
+        INSERT INTO cross_pool_volumes (pool_id, name, display_name, icon, strategy, quota)
+        VALUES (?, ?, ?, ?, ?, ?)
+    ''', (pool_id, name, display_name, icon, strategy, quota))
 
     conn.commit()
     conn.close()
@@ -867,6 +940,14 @@ def update_volume(pool_id, volume_name):
             return jsonify({'error': '无效的策略'}), 400
         updates.append('strategy = ?')
         params.append(data['strategy'])
+
+    if 'quota' in data:
+        quota = to_byte_count(data['quota'])
+        if quota is None:
+            conn.close()
+            return jsonify({'error': '容量上限必须是不小于 0 的数字'}), 400
+        updates.append('quota = ?')
+        params.append(quota)
 
     if updates:
         params.extend([pool_id, volume_name])
@@ -943,7 +1024,7 @@ def delete_volume(pool_id, volume_name):
                 resp = requests.post(
                     f"http://{node_info['ip']}:{node_info['port']}/api/internal/delete-dir",
                     json={'path': target_path},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=30
                 )
                 deleted_results.append({
@@ -999,12 +1080,27 @@ def upload_file(pool_id):
 
     file = request.files['file']
     subpath = request.form.get('subpath', '')
+    override_strategy = request.form.get('strategy')  # 测试工具传的策略
 
     if file.filename == '':
         return jsonify({'error': '未选择文件'}), 400
 
+    file_data = file.read()
+    file_size = len(file_data)
+
+    # 上传到逻辑卷时先检查配额；没有指定策略就用卷的分配策略
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    volume = find_volume(cursor, pool_id, subpath)
+    quota_message = quota_exceeded_message(cursor, pool_id, volume, file_size)
+    conn.close()
+    if quota_message:
+        return jsonify({'error': quota_message}), 400
+    if not override_strategy and volume and volume[1]:
+        override_strategy = volume[1]
+
     # 根据策略选择目标磁盘
-    disk_info, error = select_disk_by_strategy(pool_id)
+    disk_info, error = select_disk_by_strategy(pool_id, override_strategy)
     if error:
         return jsonify({'error': error}), 400
 
@@ -1028,17 +1124,13 @@ def upload_file(pool_id):
     target_path = f"{disk_path}/{upload_dir}".replace('//', '/')
     real_path = f"{target_path}/{file.filename}".replace('//', '/')
 
-    # 读取文件内容
-    file_data = file.read()
-    file_size = len(file_data)
-
     # 代理上传到目标节点
     try:
         resp = requests.post(
             f"http://{node_ip}:{node_port}/api/internal/upload",
             files={'file': (file.filename, file_data)},
             data={'path': target_path},
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=120
         )
         if resp.status_code != 200:
@@ -1060,7 +1152,13 @@ def upload_file(pool_id):
     conn.commit()
     conn.close()
 
-    return jsonify({'success': True, 'file_id': file_id, 'message': '上传成功'})
+    return jsonify({
+        'success': True,
+        'file_id': file_id,
+        'message': '上传成功',
+        'nodeId': node_id,
+        'diskPath': disk_path
+    })
 
 
 @cross_pool_bp.route('/api/cross-pools/<int:pool_id>/download', methods=['GET'])
@@ -1107,7 +1205,7 @@ def download_file(pool_id):
         resp = requests.get(
             f"http://{node[0]}:{node[1]}/api/internal/download",
             params={'path': real_path},
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=120,
             stream=True
         )
@@ -1131,8 +1229,6 @@ def download_file(pool_id):
 @admin_required
 def rebuild_pool_index(pool_id):
     """重建跨节点池索引 - 扫描所有在线磁盘，同步文件索引"""
-    import os
-
     conn = get_db_connection()
     cursor = conn.cursor()
 
@@ -1188,7 +1284,7 @@ def rebuild_pool_index(pool_id):
             resp = requests.get(
                 f"http://{node_ip}:{node_port}/api/internal/scan-dir",
                 params={'path': f"{disk_path}/cross_pool"},
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=60
             )
 
@@ -1333,7 +1429,7 @@ def clean_invalid_index(pool_id):
     })
 
 
-# ========== 待处理任务 ==========
+# 待处理任务
 
 @cross_pool_bp.route('/api/pending-tasks', methods=['GET'])
 @login_required
@@ -1420,7 +1516,7 @@ def process_pending_tasks():
                 resp = requests.post(
                     f"http://{node_info['ip']}:{node_info['port']}/api/internal/delete-dir",
                     json={'path': target_dir},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=60
                 )
                 success = resp.status_code == 200
@@ -1433,7 +1529,7 @@ def process_pending_tasks():
                 resp = requests.post(
                     f"http://{node_info['ip']}:{node_info['port']}/api/internal/delete-dir",
                     json={'path': target_path},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=60
                 )
                 success = resp.status_code == 200
@@ -1453,7 +1549,7 @@ def process_pending_tasks():
                                 'shard_index': shard.get('shard_index'),
                                 'disk': shard.get('disk')
                             },
-                            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                             timeout=10
                         )
                         if resp.status_code == 200:

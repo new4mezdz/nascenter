@@ -1,21 +1,21 @@
-# auth.py - 认证装饰器
+import logging
 from functools import wraps
 from flask import session, jsonify, request
 import jwt
-import sqlite3
+import config
 from common import PERMISSION_MAP
 
+logger = logging.getLogger(__name__)
 
-ACCESS_TOKEN_SECRET = 'your-access-token-secret-key'  # 与管理端一致
 
 def login_required(f):
     """要求登录的装饰器"""
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        print(f"🔍 检查登录: session.user_id = {session.get('user_id')}")
+        logger.debug(f"检查登录: session.user_id = {session.get('user_id')}")
 
         if 'user_id' not in session:
-            print(f"❌ 未登录,Session内容: {dict(session)}")
+            logger.debug(f"未登录,Session内容: {dict(session)}")
             return jsonify({"error": "未登录,请先登录"}), 401
         return f(*args, **kwargs)
 
@@ -55,7 +55,7 @@ def permission_required(required_level_name):
                 token = request.args.get('token')
                 if token:
                     try:
-                        payload = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=['HS256'])
+                        payload = jwt.decode(token, config.ACCESS_TOKEN_SECRET, algorithms=['HS256'])
                         user_id = payload.get('user_id')
                         file_permission = payload.get('file_permission', 'readonly')
                         role = payload.get('role', 'user')

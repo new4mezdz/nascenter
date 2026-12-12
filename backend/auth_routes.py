@@ -1,4 +1,4 @@
-# auth_routes.py - 登录/认证相关路由
+import logging
 from flask import Blueprint, jsonify, request, session, send_file
 import sqlite3
 import json
@@ -6,7 +6,9 @@ import jwt
 import os
 from datetime import datetime, timedelta
 from auth import login_required
-from common import ACCESS_TOKEN_SECRET
+import config
+
+logger = logging.getLogger(__name__)
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -41,7 +43,7 @@ def login():
     if not username or not password:
         return jsonify({"success": False, "message": "用户名和密码不能为空"}), 400
 
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM users WHERE username = ? AND status = "active"', (username,))
@@ -65,14 +67,14 @@ def login():
                 session['file_permission'] = 'readonly'
 
         # 更新最后登录时间
-        conn = sqlite3.connect('nas_center.db')
+        conn = sqlite3.connect(config.DATABASE_PATH)
         cursor = conn.cursor()
         cursor.execute('UPDATE users SET last_login = ? WHERE id = ?',
                        (datetime.now().isoformat(), user['id']))
         conn.commit()
         conn.close()
 
-        print(f"✅ 登录成功: {username}, Session ID: {session.get('user_id')}")
+        logger.debug(f"登录成功: {username}, Session ID: {session.get('user_id')}")
 
         return jsonify({
             "success": True,
@@ -121,7 +123,7 @@ def internal_authenticate_user():
     if not username or not password:
         return jsonify({"success": False, "message": "用户名和密码不能为空"}), 400
 
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM users WHERE username = ? AND status = "active"', (username,))
@@ -155,7 +157,7 @@ def generate_node_access_token():
         return jsonify({'error': '缺少节点ID'}), 400
 
     user_id = session['user_id']
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute('SELECT avatar FROM users WHERE id = ?', (user_id,))
@@ -172,7 +174,7 @@ def generate_node_access_token():
         'avatar': avatar,
         'node_id': node_id,
         'exp': datetime.utcnow() + timedelta(hours=1)
-    }, ACCESS_TOKEN_SECRET, algorithm='HS256')
+    }, config.ACCESS_TOKEN_SECRET, algorithm='HS256')
 
     return jsonify({
         'success': True,
@@ -190,7 +192,7 @@ def verify_access_token():
         if not token:
             return jsonify({'success': False, 'error': '缺少令牌'}), 400
 
-        payload = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=['HS256'])
+        payload = jwt.decode(token, config.ACCESS_TOKEN_SECRET, algorithms=['HS256'])
 
         role = payload.get('role', 'user')
         is_admin = (role == 'admin')
@@ -202,7 +204,7 @@ def verify_access_token():
             'file_permission': payload.get('file_permission', 'readonly'),
             'avatar': payload.get('avatar', ''),
             'exp': datetime.utcnow() + timedelta(days=7)
-        }, ACCESS_TOKEN_SECRET, algorithm='HS256')
+        }, config.ACCESS_TOKEN_SECRET, algorithm='HS256')
 
         return jsonify({
             'success': True,
@@ -222,14 +224,13 @@ def verify_access_token():
     except jwt.InvalidTokenError:
         return jsonify({'success': False, 'error': '无效的令牌'}), 401
     except Exception as e:
-        print(f"[验证令牌失败] {e}")
+        logger.warning(f"[验证令牌失败] {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
 @auth_bp.route('/api/change_password', methods=['POST'])
 def api_change_password():
     """用户修改密码"""
-    from config import NAS_SHARED_SECRET
     from common import get_db
 
     try:
@@ -239,7 +240,7 @@ def api_change_password():
         new_password = data.get('new_password')
 
         secret = request.headers.get('X-NAS-Secret')
-        if secret != NAS_SHARED_SECRET:
+        if secret != config.NAS_SHARED_SECRET:
             if 'user_id' not in session:
                 return jsonify({'error': '未授权'}), 401
             user_id = session['user_id']
@@ -267,9 +268,6 @@ def api_change_password():
         return jsonify({'success': True, 'message': '密码修改成功'})
 
     except Exception as e:
-        print(f"[ERROR] change_password: {e}")
+        logger.error(f"change_password: {e}")
         return jsonify({'error': f'服务器错误: {str(e)}'}), 500
-
-
-
 

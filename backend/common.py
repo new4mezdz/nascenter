@@ -1,13 +1,11 @@
-# common.py - 公共模块
+import logging
 import sqlite3
-import json
 from flask import g
 from datetime import datetime
 
-# ========== 常量 ==========
-DATABASE = 'nas_center.db'
-ACCESS_TOKEN_SECRET = 'your-access-token-secret-key'
-NODES_CONFIG_FILE = 'nodes_config.json'
+import config
+
+logger = logging.getLogger(__name__)
 
 # 存储活跃节点信息(内存中)
 ACTIVE_NODES = {}  # {node_id: {name, ip, port, stats, last_heartbeat}}
@@ -24,24 +22,24 @@ PERMISSION_MAP = {
 }
 
 
-# ========== 数据库连接 ==========
+# 数据库连接
 def get_db():
     """获取数据库连接（Flask 请求上下文）"""
     db = getattr(g, '_database', None)
     if db is None:
-        db = g._database = sqlite3.connect(DATABASE)
+        db = g._database = sqlite3.connect(config.DATABASE_PATH)
         db.row_factory = sqlite3.Row
     return db
 
 
 def get_db_connection():
     """获取独立数据库连接（非请求上下文）"""
-    conn = sqlite3.connect(DATABASE)
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
-# ========== 节点配置函数 ==========
+# 节点配置函数
 def load_nodes_config():
     """从数据库加载节点配置"""
     try:
@@ -63,7 +61,7 @@ def load_nodes_config():
             for node in nodes
         ]
     except Exception as e:
-        print(f"加载节点配置失败: {e}")
+        logger.warning(f"加载节点配置失败: {e}")
         return []
 
 
@@ -92,7 +90,7 @@ def get_node_config_by_id(node_id):
     try:
         return _read_node(node_id)
     except Exception as e:
-        print(f"[ERROR] 获取节点配置失败: {e}")
+        logger.error(f"获取节点配置失败: {e}")
         return None
 
 
@@ -101,7 +99,7 @@ def get_node_from_db(node_id):
     try:
         return _read_node(node_id)
     except Exception as e:
-        print(f"[ERROR] get_node_from_db: {e}")
+        logger.error(f"get_node_from_db: {e}")
         return None
 
 
@@ -123,21 +121,21 @@ def get_all_nodes_from_db():
             for row in rows
         ]
     except Exception as e:
-        print(f"[ERROR] get_all_nodes_from_db: {e}")
+        logger.error(f"get_all_nodes_from_db: {e}")
         return []
 
 
 def update_node_config(node_id, data):
     """更新或添加节点配置"""
-    config = load_nodes_config()
-    existing = next((n for n in config if n['id'] == node_id), None)
+    nodes_config = load_nodes_config()
+    existing = next((n for n in nodes_config if n['id'] == node_id), None)
 
     if existing:
         existing['name'] = data.get('name', existing.get('name'))
         existing['ip'] = data.get('ip', existing.get('ip'))
         existing['port'] = data.get('port', existing.get('port'))
     else:
-        config.append({
+        nodes_config.append({
             'id': node_id,
             'name': data.get('name', '未命名节点'),
             'ip': data.get('ip'),
@@ -145,10 +143,10 @@ def update_node_config(node_id, data):
             'type': 'auto'
         })
 
-    save_nodes_config(config)
+    save_nodes_config(nodes_config)
 
 
-# ========== 节点数据获取 ==========
+# 节点数据获取
 def fetch_node_data(node_config, timeout=3):
     """从真实节点获取数据"""
     import requests
@@ -182,13 +180,13 @@ def fetch_node_data(node_config, timeout=3):
         }
 
     except requests.exceptions.Timeout:
-        print(f"[WARNING] 节点 {node_config['name']} 连接超时")
+        logger.warning(f"节点 {node_config['name']} 连接超时")
         return create_offline_node(node_config, "timeout")
     except requests.exceptions.ConnectionError:
-        print(f"[WARNING] 无法连接到节点 {node_config['name']}")
+        logger.warning(f"无法连接到节点 {node_config['name']}")
         return create_offline_node(node_config, "connection_error")
     except Exception as e:
-        print(f"[ERROR] 获取节点 {node_config['name']} 数据失败: {e}")
+        logger.error(f"获取节点 {node_config['name']} 数据失败: {e}")
         return create_offline_node(node_config, "error")
 
 
@@ -211,7 +209,7 @@ def create_offline_node(node_config, reason="unknown"):
     }
 
 
-# ========== 访问申请相关 ==========
+# 访问申请相关
 def save_access_request(request_data):
     """保存访问申请到数据库"""
     conn = get_db_connection()

@@ -1,4 +1,3 @@
-# file_routes.py - 文件操作路由
 from flask import Blueprint, jsonify, request, Response
 import requests
 from urllib.parse import quote

@@ -1,4 +1,4 @@
-# node_routes.py - 节点管理路由
+import logging
 from flask import Blueprint, jsonify, request, session
 import sqlite3
 import json
@@ -8,10 +8,12 @@ from datetime import datetime
 from auth import login_required, admin_required
 from common import (
     get_db, ACTIVE_NODES, load_nodes_config, save_nodes_config,
-    get_node_config_by_id, get_node_from_db, get_all_nodes_from_db,
+    get_node_from_db, get_all_nodes_from_db,
     update_node_config, fetch_node_data
 )
-from config import NAS_SHARED_SECRET
+import config
+
+logger = logging.getLogger(__name__)
 
 node_bp = Blueprint('node', __name__)
 
@@ -21,7 +23,7 @@ def node_register():
     """接收节点注册/心跳"""
     data = request.json
 
-    if data.get('secret') != NAS_SHARED_SECRET:
+    if data.get('secret') != config.NAS_SHARED_SECRET:
         return jsonify({'error': '密钥验证失败'}), 403
 
     node_id = data.get('node_id')
@@ -64,7 +66,7 @@ def node_register():
         try:
             _process_pending_tasks_for_node(node_id)
         except Exception as e:
-            print(f"[待处理任务] 处理节点 {node_id} 的任务失败: {e}")
+            logger.warning(f"[待处理任务] 处理节点 {node_id} 的任务失败: {e}")
 
     return jsonify({'success': True, 'message': '注册成功'})
 
@@ -73,7 +75,7 @@ def _process_pending_tasks_for_node(node_id):
     """处理指定节点的待处理任务"""
     import sqlite3
 
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 
@@ -112,7 +114,7 @@ def _process_pending_tasks_for_node(node_id):
                 resp = requests.post(
                     f"http://{node_ip}:{node_port}/api/internal/delete-dir",
                     json={'path': target_dir},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=60
                 )
                 success = resp.status_code == 200
@@ -125,7 +127,7 @@ def _process_pending_tasks_for_node(node_id):
                 resp = requests.post(
                     f"http://{node_ip}:{node_port}/api/internal/delete-dir",
                     json={'path': target_path},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=60
                 )
                 success = resp.status_code == 200
@@ -145,7 +147,7 @@ def _process_pending_tasks_for_node(node_id):
                                 'shard_index': shard.get('shard_index'),
                                 'disk': shard.get('disk')
                             },
-                            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                             timeout=10
                         )
                         if resp.status_code == 200:
@@ -168,14 +170,14 @@ def _process_pending_tasks_for_node(node_id):
                 SET status = 'completed', completed_at = CURRENT_TIMESTAMP
                 WHERE id = ?
             ''', (task_id,))
-            print(f"[待处理任务] 节点 {node_id} 任务 {task_id} 执行成功")
+            logger.info(f"[待处理任务] 节点 {node_id} 任务 {task_id} 执行成功")
         else:
             cursor.execute('''
                 UPDATE pending_tasks 
                 SET retry_count = retry_count + 1, last_error = ?
                 WHERE id = ?
             ''', (error_msg, task_id))
-            print(f"[待处理任务] 节点 {node_id} 任务 {task_id} 执行失败: {error_msg}")
+            logger.warning(f"[待处理任务] 节点 {node_id} 任务 {task_id} 执行失败: {error_msg}")
 
     conn.commit()
     conn.close()
@@ -302,7 +304,7 @@ def get_all_nodes():
                         db.commit()
 
                 except Exception as e:
-                    print(f"[DEBUG] 节点 {node_id} 离线: {e}")
+                    logger.debug(f"节点 {node_id} 离线: {e}")
                     status = 'offline'
                     cursor.execute('UPDATE nodes SET status = ? WHERE node_id = ?', ('offline', node_id))
                     db.commit()
@@ -332,7 +334,7 @@ def get_all_nodes():
         return jsonify(nodes)
 
     except Exception as e:
-        print(f"[获取节点列表失败] {e}")
+        logger.warning(f"[获取节点列表失败] {e}")
         import traceback
         traceback.print_exc()
         return jsonify([]), 500
@@ -380,21 +382,21 @@ def rename_node(node_id):
     if not new_name:
         return jsonify({'error': '节点名称不能为空'}), 400
 
-    config = load_nodes_config()
-    node_in_config = next((n for n in config if n['id'] == node_id), None)
+    nodes_config = load_nodes_config()
+    node_in_config = next((n for n in nodes_config if n['id'] == node_id), None)
 
     if not node_in_config:
         return jsonify({'error': '节点不存在于配置文件中'}), 404
 
     old_name = node_in_config['name']
     node_in_config['name'] = new_name
-    save_nodes_config(config)
+    save_nodes_config(nodes_config)
 
-    print(f"[配置] 节点 {node_id} 已从 '{old_name}' 持久化重命名为 '{new_name}'")
+    logger.info(f"[配置] 节点 {node_id} 已从 '{old_name}' 持久化重命名为 '{new_name}'")
 
     if node_id in ACTIVE_NODES:
         ACTIVE_NODES[node_id]['name'] = new_name
-        print(f"[内存] 活跃节点 {node_id} 已同步重命名")
+        logger.info(f"[内存] 活跃节点 {node_id} 已同步重命名")
 
         try:
             node = ACTIVE_NODES[node_id]
@@ -453,7 +455,7 @@ def delete_node(node_id):
 def register_node():
     """客户端节点注册"""
     try:
-        if request.headers.get('X-NAS-Secret') != NAS_SHARED_SECRET:
+        if request.headers.get('X-NAS-Secret') != config.NAS_SHARED_SECRET:
             return jsonify({'success': False, 'error': '认证失败'}), 401
 
         data = request.json
@@ -476,13 +478,13 @@ def register_node():
                 SET ip = ?, port = ?, status = 'online', last_seen = CURRENT_TIMESTAMP
                 WHERE node_id = ?
             ''', (ip, port, node_id))
-            print(f"[节点更新] {node_id} - {ip}:{port}")
+            logger.info(f"[节点更新] {node_id} - {ip}:{port}")
         else:
             cursor.execute('''
                 INSERT INTO nodes (node_id, ip, port, status)
                 VALUES (?, ?, ?, 'online')
             ''', (node_id, ip, port))
-            print(f"[节点注册] {node_id} - {ip}:{port}")
+            logger.info(f"[节点注册] {node_id} - {ip}:{port}")
 
         db.commit()
 
@@ -493,7 +495,7 @@ def register_node():
         })
 
     except Exception as e:
-        print(f"[节点注册失败] {e}")
+        logger.warning(f"[节点注册失败] {e}")
         import traceback
         traceback.print_exc()
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -515,15 +517,15 @@ def initialize_node():
     payload = {
         "node_id": node["id"],
         "master_ip": request.host.split(':')[0],
-        "master_port": 8080
+        "master_port": config.PORT
     }
 
     try:
         res = requests.post(node_url, json=payload, timeout=5)
-        print(f"[主控] 已发送初始化给 {node['id']} → {res.status_code}")
+        logger.info(f"[主控] 已发送初始化给 {node['id']} → {res.status_code}")
         return jsonify({"success": True})
     except Exception as e:
-        print(f"[主控] 初始化节点失败: {e}")
+        logger.warning(f"[主控] 初始化节点失败: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 
@@ -574,7 +576,7 @@ def get_node_monitor_stats(node_id):
     except requests.exceptions.ConnectionError:
         return jsonify({"error": "无法连接到节点"}), 503
     except Exception as e:
-        print(f"[ERROR] 获取节点监控数据失败: {e}")
+        logger.error(f"获取节点监控数据失败: {e}")
         return jsonify({"error": str(e)}), 500
 
 
@@ -636,7 +638,7 @@ def get_stats():
         })
 
     except Exception as e:
-        print(f"[获取统计信息失败] {e}")
+        logger.warning(f"[获取统计信息失败] {e}")
         return jsonify({
             'total_nodes': 0,
             'online_nodes': 0,
@@ -645,12 +647,12 @@ def get_stats():
         }), 500
 
 
-# ========== 节点分组 API ==========
+# 节点分组 API
 @node_bp.route('/api/node-groups', methods=['GET'])
 @login_required
 def get_node_groups():
     """获取所有节点分组"""
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM node_groups')
@@ -671,14 +673,14 @@ def create_node_group():
     data = request.json
     group_id = f"group_{int(time.time())}"
 
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     cursor = conn.cursor()
 
     cursor.execute('''
         INSERT INTO node_groups (group_id, group_name, description, node_ids, color, icon)
         VALUES (?, ?, ?, ?, ?, ?)
     ''', (group_id, data['group_name'], data.get('description', ''),
-          json.dumps(data['node_ids']), data.get('color', '#3b82f6'), data.get('icon', '📁')))
+          json.dumps(data['node_ids']), data.get('color', '#3b82f6'), data.get('icon', 'folder')))
 
     node_ids = data.get('node_ids', [])
     for nid in node_ids:
@@ -698,7 +700,7 @@ def create_node_group():
 def update_node_group(group_id):
     """更新节点分组"""
     data = request.json
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     cursor = conn.cursor()
 
     cursor.execute('''
@@ -706,7 +708,7 @@ def update_node_group(group_id):
         SET group_name=?, description=?, node_ids=?, color=?, icon=?
         WHERE group_id=?
     ''', (data['group_name'], data.get('description', ''), json.dumps(data['node_ids']),
-          data.get('color', '#3b82f6'), data.get('icon', '📁'), group_id))
+          data.get('color', '#3b82f6'), data.get('icon', 'folder'), group_id))
 
     cursor.execute('DELETE FROM node_group_members WHERE group_id = ?', (group_id,))
 
@@ -727,7 +729,7 @@ def update_node_group(group_id):
 @admin_required
 def delete_node_group(group_id):
     """删除节点分组"""
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     cursor = conn.cursor()
 
     cursor.execute('DELETE FROM node_groups WHERE group_id = ?', (group_id,))
@@ -738,12 +740,12 @@ def delete_node_group(group_id):
     return jsonify({"success": True})
 
 
-# ========== 节点策略 API ==========
+# 节点策略 API
 @node_bp.route('/api/node-policies', methods=['GET'])
 @login_required
 def get_node_policies():
     """获取所有节点策略"""
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM node_policies')
@@ -758,7 +760,7 @@ def update_node_policy(node_id):
     """更新节点策略"""
     data = request.json
     policy = data.get('policy', 'all_users')
-    conn = sqlite3.connect('nas_center.db')
+    conn = sqlite3.connect(config.DATABASE_PATH)
     cursor = conn.cursor()
     cursor.execute('''
         INSERT OR REPLACE INTO node_policies (node_id, policy)
@@ -773,7 +775,7 @@ def update_node_policy(node_id):
 def update_node_disks():
     """更新节点磁盘信息"""
     try:
-        if request.headers.get('X-NAS-Secret') != NAS_SHARED_SECRET:
+        if request.headers.get('X-NAS-Secret') != config.NAS_SHARED_SECRET:
             return jsonify({'success': False, 'error': '认证失败'}), 401
 
         data = request.json
@@ -804,10 +806,10 @@ def update_node_disks():
             ))
 
         db.commit()
-        print(f"[磁盘更新] {node_id}: {len(disks)} 个磁盘")
+        logger.info(f"[磁盘更新] {node_id}: {len(disks)} 个磁盘")
 
         return jsonify({'success': True, 'message': '更新成功'})
 
     except Exception as e:
-        print(f"[磁盘更新失败] {e}")
+        logger.warning(f"[磁盘更新失败] {e}")
         return jsonify({'success': False, 'error': str(e)}), 500

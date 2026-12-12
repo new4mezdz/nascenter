@@ -1,4 +1,4 @@
-# ec_routes.py - 纠删码策略路由
+import logging
 from flask import Blueprint, jsonify, request, send_file
 import json
 import requests
@@ -8,10 +8,12 @@ import os
 from io import BytesIO
 from auth import login_required, admin_required
 from common import get_db_connection, get_node_config_by_id
-from config import NAS_SHARED_SECRET
+import config
 
 # 导入EC编解码引擎
 from ec_engine import rs_encode, rs_decode
+
+logger = logging.getLogger(__name__)
 
 ec_bp = Blueprint('ec', __name__)
 
@@ -79,7 +81,7 @@ def init_ec_tables():
     conn.close()
 
 
-# ==================== EC策略管理 ====================
+# EC策略管理
 
 @ec_bp.route('/api/ec_policies', methods=['GET'])
 @login_required
@@ -242,7 +244,7 @@ def apply_ec_policy(policy_id):
         return jsonify({'error': f'应用策略失败: {str(e)}'}), 500
 
 
-# ==================== 节点EC配置代理 ====================
+# 节点EC配置代理
 
 @ec_bp.route('/api/nodes/<node_id>/ec_config', methods=['GET'])
 @login_required
@@ -264,7 +266,7 @@ def get_node_ec_config(node_id):
     try:
         response = requests.get(
             f"http://{node_ip}:{node_port}/api/ec_config",
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=5
         )
 
@@ -300,7 +302,7 @@ def save_node_ec_config(node_id):
         response = requests.post(
             f"http://{node_ip}:{node_port}/api/ec_config",
             json=request.json,
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=10
         )
 
@@ -334,7 +336,7 @@ def delete_node_ec_config(node_id):
     try:
         response = requests.delete(
             f"http://{node_ip}:{node_port}/api/ec_config",
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=10
         )
 
@@ -359,7 +361,7 @@ def proxy_node_disks(node_id):
     if node.get('status') != 'online':
         return jsonify({"error": "节点离线"}), 503
 
-    node_url = f"http://{node['ip']}:{node.get('port', 5000)}/api/disks"
+    node_url = f"http://{node['ip']}:{node.get('port', config.DEFAULT_NODE_PORT)}/api/disks"
 
     try:
         resp = requests.get(node_url, timeout=10)
@@ -373,7 +375,7 @@ def proxy_node_disks(node_id):
         return jsonify({"error": str(e)}), 500
 
 
-# ==================== 跨节点EC配置 ====================
+# 跨节点EC配置
 
 @ec_bp.route('/api/cross_ec_config', methods=['GET'])
 @login_required
@@ -399,7 +401,7 @@ def get_cross_ec_config():
     nodes = json.loads(row[4]) if row[4] else []
     total_disks = sum(len(n.get('disks', [])) for n in nodes)
 
-    config = {
+    ec_config = {
         'id': row[0],
         'name': row[1],
         'k': row[2],
@@ -410,7 +412,7 @@ def get_cross_ec_config():
         'created_at': row[6]
     }
 
-    return jsonify({'success': True, 'config': config})
+    return jsonify({'success': True, 'config': ec_config})
 
 
 @ec_bp.route('/api/cross_ec_config', methods=['POST'])
@@ -426,7 +428,6 @@ def save_cross_ec_config():
 
     if not k or not m:
         return jsonify({'error': '缺少k或m参数'}), 400
-
 
 
     total_disks = sum(len(n.get('disks', [])) for n in nodes)
@@ -529,7 +530,7 @@ def delete_cross_ec_config():
                                 'shard_index': i,
                                 'disk': disk
                             },
-                            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                             timeout=5
                         )
                         if resp.status_code == 200:
@@ -558,10 +559,10 @@ def delete_cross_ec_config():
                     'shards': shards
                 })))
 
-    # 1. 删除配置（标记为deleted）
+    # 删除配置（标记为deleted）
     cursor.execute("UPDATE cross_ec_config SET status = 'deleted'")
 
-    # 2. 清理文件记录表
+    # 清理文件记录表
     cursor.execute("DELETE FROM cross_ec_files")
 
     conn.commit()
@@ -587,7 +588,7 @@ def delete_cross_ec_config():
     return jsonify(result)
 
 
-# ==================== EC状态监控 ====================
+# EC状态监控
 
 @ec_bp.route('/api/ec_status', methods=['GET'])
 @login_required
@@ -634,7 +635,7 @@ def get_ec_status():
         try:
             response = requests.get(
                 f"http://{ip}:{port}/api/ec_config",
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=3
             )
             if response.status_code == 200:
@@ -655,7 +656,7 @@ def get_ec_status():
     return jsonify({'success': True, 'data': result})
 
 
-# ==================== EC文件管理 ====================
+# EC文件管理
 
 @ec_bp.route('/api/ec_files', methods=['GET'])
 @login_required
@@ -696,7 +697,7 @@ def get_ec_files():
                         resp = requests.get(
                             f"http://{online_nodes[node_id]['ip']}:{online_nodes[node_id]['port']}/api/file_exists",
                             params={'path': shard_path},
-                            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                             timeout=3
                         )
                         if resp.status_code == 200 and resp.json().get('exists'):
@@ -748,7 +749,7 @@ def proxy_node_ec_files(node_id):
     try:
         response = requests.get(
             f"http://{ip}:{port}/api/ec_files",
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=10
         )
         return jsonify(response.json()), response.status_code
@@ -772,17 +773,17 @@ def upload_ec_file():
     cursor = conn.cursor()
 
     if target == 'cross':
-        # ==================== 跨节点EC上传 ====================
+        # 跨节点EC上传
         cursor.execute('''
             SELECT k, m, nodes FROM cross_ec_config 
             WHERE status = 'active' LIMIT 1
         ''')
-        config = cursor.fetchone()
-        if not config:
+        ec_row = cursor.fetchone()
+        if not ec_row:
             conn.close()
             return jsonify({'error': '未配置跨节点EC'}), 400
 
-        k, m, nodes_json = config
+        k, m, nodes_json = ec_row
         nodes = json.loads(nodes_json)
 
         # 收集所有磁盘信息
@@ -813,13 +814,13 @@ def upload_ec_file():
             file_sha = hashlib.sha256(data).hexdigest()
             original_size = len(data)
 
-            print(f"[CROSS_EC] 开始编码文件: {filename}, 大小: {original_size}, k={k}, m={m}")
+            logger.info(f"[CROSS_EC] 开始编码文件: {filename}, 大小: {original_size}, k={k}, m={m}")
 
             # RS编码
             shards = rs_encode(data, k, m)
             shard_size = len(shards[0]) if shards else 0
 
-            print(f"[CROSS_EC] 编码完成，分片数: {len(shards)}, 分片大小: {shard_size}")
+            logger.info(f"[CROSS_EC] 编码完成，分片数: {len(shards)}, 分片大小: {shard_size}")
 
             meta = {
                 'k': k, 'm': m,
@@ -832,7 +833,7 @@ def upload_ec_file():
             used_disks = []
             for i, disk_info in enumerate(all_disks[:k + m]):
                 shard_data = shards[i]
-                print(f"[CROSS_EC] 发送分片 {i} 到 {disk_info['node_id']}:{disk_info['disk']}")
+                logger.info(f"[CROSS_EC] 发送分片 {i} 到 {disk_info['node_id']}:{disk_info['disk']}")
 
                 resp = requests.post(
                     f"http://{disk_info['ip']}:{disk_info['port']}/api/ec_shard",
@@ -843,7 +844,7 @@ def upload_ec_file():
                         'disk': disk_info['disk'],
                         'meta': meta
                     },
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=60
                 )
                 if resp.status_code != 200:
@@ -867,7 +868,7 @@ def upload_ec_file():
             conn.commit()
             conn.close()
 
-            print(f"[CROSS_EC] 文件上传成功: {filename}")
+            logger.info(f"[CROSS_EC] 文件上传成功: {filename}")
 
             return jsonify({
                 'success': True,
@@ -882,7 +883,7 @@ def upload_ec_file():
             return jsonify({'error': f'上传失败: {str(e)}'}), 500
 
     else:
-        # ==================== 单节点EC上传 - 转发到客户端 ====================
+        # 单节点EC上传 - 转发到客户端
         cursor.execute('SELECT ip, port FROM nodes WHERE node_id = ?', (target,))
         node = cursor.fetchone()
         if not node:
@@ -898,7 +899,7 @@ def upload_ec_file():
             response = requests.post(
                 f"http://{ip}:{port}/api/ec_upload",
                 files=files,
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=60
             )
 
@@ -933,7 +934,7 @@ def export_all_cross_ec():
                 disks = json.loads(disks_json)
 
                 try:
-                    print(f"[CROSS_EC_EXPORT] 开始导出: {filename}")
+                    logger.info(f"[CROSS_EC_EXPORT] 开始导出: {filename}")
 
                     # 从各节点收集分片
                     shards = [None] * (k + m)
@@ -947,31 +948,31 @@ def export_all_cross_ec():
                                     'shard_index': i,
                                     'disk': disk_info['disk']
                                 },
-                                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                                 timeout=10
                             )
 
                             if resp.status_code == 200:
                                 data = resp.json()
                                 shards[i] = bytes.fromhex(data['shard_data'])
-                                print(f"[CROSS_EC_EXPORT] 获取分片 {i} 成功")
+                                logger.info(f"[CROSS_EC_EXPORT] 获取分片 {i} 成功")
                         except Exception as e:
-                            print(f"[CROSS_EC_EXPORT] 获取分片失败 {filename} shard {i}: {e}")
+                            logger.warning(f"[CROSS_EC_EXPORT] 获取分片失败 {filename} shard {i}: {e}")
                             continue
 
                     # 检查可用分片数
                     available = sum(1 for s in shards if s is not None)
-                    print(f"[CROSS_EC_EXPORT] 可用分片: {available}/{k}")
+                    logger.info(f"[CROSS_EC_EXPORT] 可用分片: {available}/{k}")
 
                     if available >= k:
                         decoded = rs_decode(shards, k, m, shard_size, original_size)
                         zf.writestr(filename, decoded)
-                        print(f"[CROSS_EC_EXPORT] 已导出: {filename}")
+                        logger.info(f"[CROSS_EC_EXPORT] 已导出: {filename}")
                     else:
-                        print(f"[CROSS_EC_EXPORT] 跳过(分片不足 {available}/{k}): {filename}")
+                        logger.warning(f"[CROSS_EC_EXPORT] 跳过(分片不足 {available}/{k}): {filename}")
 
                 except Exception as e:
-                    print(f"[CROSS_EC_EXPORT] 导出失败 {filename}: {e}")
+                    logger.warning(f"[CROSS_EC_EXPORT] 导出失败 {filename}: {e}")
                     import traceback
                     traceback.print_exc()
                     continue
@@ -1023,11 +1024,11 @@ def delete_cross_ec_file():
                     'shard_index': i,
                     'disk': disk_info['disk']
                 },
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=10
             )
         except Exception as e:
-            print(f"[CROSS_EC] 删除分片失败 {filename} shard {i}: {e}")
+            logger.warning(f"[CROSS_EC] 删除分片失败 {filename} shard {i}: {e}")
 
     # 从数据库删除记录
     cursor.execute('DELETE FROM cross_ec_files WHERE filename = ?', (filename,))
@@ -1035,7 +1036,6 @@ def delete_cross_ec_file():
     conn.close()
 
     return jsonify({'success': True, 'message': '文件已删除'})
-
 
 
 @ec_bp.route('/api/ec_download', methods=['GET'])
@@ -1065,7 +1065,7 @@ def download_cross_ec_file():
             resp = requests.get(
                 f"http://{disk_info['ip']}:{disk_info['port']}/api/ec_shard",
                 params={'filename': filename, 'shard_index': i, 'disk': disk_info['disk']},
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=10
             )
             if resp.status_code == 200:
@@ -1087,7 +1087,7 @@ def download_cross_ec_file():
     )
 
 
-# ==================== 跨节点EC扩展功能 ====================
+# 跨节点EC扩展功能
 
 @ec_bp.route('/api/cross_ec_config/add_disk', methods=['POST'])
 @login_required
@@ -1229,7 +1229,7 @@ def cross_ec_check_shards():
                     resp = requests.get(
                         f"http://{node_conn['ip']}:{node_conn['port']}/api/file_exists",
                         params={'path': shard_path},
-                        headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                        headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                         timeout=5
                     )
                     if resp.status_code == 200 and resp.json().get('exists'):
@@ -1324,7 +1324,7 @@ def cross_ec_rebuild_shard():
                 return os.path.join(disk, 'cross_encoded', f'{filename}.blk_{idx}')
             return ''
 
-        # 1. 收集现有分片
+        # 收集现有分片
         shards = [None] * (file_k + file_m)
         for idx, disk_info in enumerate(disks):
             if not isinstance(disk_info, dict):
@@ -1341,7 +1341,7 @@ def cross_ec_rebuild_shard():
                 resp = requests.get(
                     f"http://{node_conn['ip']}:{node_conn['port']}/api/read_shard",
                     params={'path': shard_path},
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=30
                 )
                 if resp.status_code == 200:
@@ -1355,7 +1355,7 @@ def cross_ec_rebuild_shard():
         if available < file_k:
             return jsonify({'error': f'分片不足，需要{file_k}个，只有{available}个，无法重建'}), 400
 
-        # 2. 解码还原原文件
+        # 解码还原原文件
         try:
             decoded_data = rs_decode(shards, file_k, file_m, shard_size, original_size)
         except Exception as e:
@@ -1367,13 +1367,13 @@ def cross_ec_rebuild_shard():
             if actual_sha256 != file_sha256:
                 return jsonify({'error': 'SHA256校验失败，数据可能已损坏'}), 500
 
-        # 3. 重新编码
+        # 重新编码
         try:
             new_shards = rs_encode(decoded_data, file_k, file_m)
         except Exception as e:
             return jsonify({'error': f'重新编码失败: {str(e)}'}), 500
 
-        # 4. 写回所有磁盘
+        # 写回所有磁盘
         write_success = 0
         write_errors = []
         updated_disks = []  # 用于更新数据库
@@ -1412,7 +1412,7 @@ def cross_ec_rebuild_shard():
                             'sha256': file_sha256
                         }
                     },
-                    headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                    headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                     timeout=30
                 )
                 if resp.status_code == 200:
@@ -1428,7 +1428,7 @@ def cross_ec_rebuild_shard():
                 write_errors.append(f'节点{node_id}写入异常: {str(e)}')
                 updated_disks.append(disk_info)
 
-        # 5. 更新数据库中的disks信息（补全path）
+        # 更新数据库中的disks信息（补全path）
         if write_success > 0:
             conn = get_db_connection()
             cursor = conn.cursor()
@@ -1499,7 +1499,7 @@ def export_cross_ec_to_node():
                     'shard_index': i,
                     'disk': disk_info['disk']
                 },
-                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                 timeout=10
             )
             if resp.status_code == 200:
@@ -1529,7 +1529,7 @@ def export_cross_ec_to_node():
                 'data': decoded.hex(),
                 'create_dirs': True
             },
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=120
         )
 
@@ -1598,7 +1598,7 @@ def cross_ec_health_check():
                         if normalized_disk_mount in actual_mounts:
                             online_disks.add(f"{node_id}:{normalized_disk_mount}")
             except Exception as e:
-                print(f"获取节点 {node_id} 磁盘失败: {e}")
+                logger.warning(f"获取节点 {node_id} 磁盘失败: {e}")
                 continue
 
         # 获取所有EC文件
@@ -1681,7 +1681,7 @@ def cross_ec_health_check():
                             resp = requests.get(
                                 check_url,
                                 params={'path': shard_path},
-                                headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+                                headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
                                 timeout=5
                             )
                             if resp.status_code == 200:
@@ -1724,7 +1724,7 @@ def cross_ec_health_check():
                 })
 
             except Exception as e:
-                print(f"检查文件 {filename} 失败: {e}")
+                logger.warning(f"检查文件 {filename} 失败: {e}")
                 import traceback
                 traceback.print_exc()
                 corrupted_files += 1
@@ -1751,7 +1751,7 @@ def cross_ec_health_check():
         })
 
     except Exception as e:
-        print(f"健康检查失败: {e}")
+        logger.warning(f"健康检查失败: {e}")
         import traceback
         traceback.print_exc()
         return jsonify({'error': str(e)}), 500
@@ -1766,9 +1766,9 @@ def proxy_node_batch_delete(node_id):
 
     try:
         resp = requests.post(
-            f"http://{node['ip']}:{node.get('port', 5000)}/api/batch_delete",
+            f"http://{node['ip']}:{node.get('port', config.DEFAULT_NODE_PORT)}/api/batch_delete",
             json=request.json,
-            headers={'X-NAS-Secret': NAS_SHARED_SECRET},
+            headers={'X-NAS-Secret': config.NAS_SHARED_SECRET},
             timeout=30
         )
         return jsonify(resp.json()), resp.status_code
@@ -1794,7 +1794,7 @@ def replace_disk_in_cross_ec():
     cursor = conn.cursor()
 
     try:
-        # 1. 获取当前EC配置
+        # 获取当前EC配置
         cursor.execute('''
             SELECT id, k, m, nodes FROM cross_ec_config 
             WHERE status = 'active' ORDER BY created_at DESC LIMIT 1
@@ -1807,7 +1807,7 @@ def replace_disk_in_cross_ec():
         config_id, k, m, nodes_json = row
         nodes = json.loads(nodes_json)
 
-        # 2. 获取新节点信息
+        # 获取新节点信息
         cursor.execute('SELECT ip, port, node_id FROM nodes WHERE node_id = ?', (new_node_id,))
         new_node_row = cursor.fetchone()
         if not new_node_row:
@@ -1815,7 +1815,7 @@ def replace_disk_in_cross_ec():
             return jsonify({'error': '新节点不存在'}), 404
         new_ip, new_port, _ = new_node_row
 
-        # 3. 在EC配置中替换磁盘
+        # 在EC配置中替换磁盘
         old_disk_normalized = old_disk.upper().replace('\\', '/').rstrip('/')
         new_disk_normalized = new_disk.upper().replace('\\', '/').rstrip('/')
 
@@ -1849,13 +1849,13 @@ def replace_disk_in_cross_ec():
                     'disks': [new_disk]
                 })
 
-        # 4. 更新EC配置
+        # 更新EC配置
         cursor.execute('''
             UPDATE cross_ec_config SET nodes = ?, updated_at = datetime('now')
             WHERE id = ?
         ''', (json.dumps(nodes), config_id))
 
-        # 5. 更新所有文件的分片位置
+        # 更新所有文件的分片位置
         cursor.execute('SELECT filename, disks FROM cross_ec_files')
         files = cursor.fetchall()
 

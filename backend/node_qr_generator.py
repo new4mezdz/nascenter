@@ -9,8 +9,9 @@ import qrcode
 from qrcode.image.styledpil import StyledPilImage
 from qrcode.image.styles.moduledrawers import RoundedModuleDrawer
 
-# 默认数据库路径（和脚本同目录）
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nas_center.db")
+import config
+
+DB_PATH = config.DATABASE_PATH
 
 def get_nodes(db_path: str) -> list:
     """从数据库获取节点列表"""
@@ -22,7 +23,7 @@ def get_nodes(db_path: str) -> list:
         cursor.execute("SELECT * FROM nodes")
         return [dict(row) for row in cursor.fetchall()]
     except sqlite3.OperationalError:
-        print("❌ 数据库中没有 nodes 表")
+        print("数据库中没有 nodes 表")
         return []
     finally:
         conn.close()
@@ -49,7 +50,7 @@ def main():
     db_path = sys.argv[1] if len(sys.argv) > 1 else DB_PATH
     
     if not os.path.exists(db_path):
-        print(f"❌ 数据库文件不存在: {db_path}")
+        print(f"数据库文件不存在: {db_path}")
         print(f"用法: python {sys.argv[0]} [数据库路径]")
         sys.exit(1)
     
@@ -60,16 +61,16 @@ def main():
         sys.exit(1)
     
     print("\n" + "=" * 50)
-    print("📡 可用节点列表")
+    print("可用节点列表")
     print("=" * 50)
     
     for i, node in enumerate(nodes, 1):
         ip = node.get('ip') or node.get('address') or '?'
-        port = node.get('port', 5000)
+        port = node.get('port', config.DEFAULT_NODE_PORT)
         status = node.get('status', '未知')
         name = node.get('name') or node.get('node_name') or ''
         
-        status_icon = '🟢' if status == 'online' else '🔴'
+        status_icon = '在线' if status == 'online' else '离线'
         name_str = f" ({name})" if name else ""
         
         print(f"  [{i}] {status_icon} {ip}:{port}{name_str}")
@@ -83,19 +84,19 @@ def main():
             choice = input("请选择节点编号: ").strip()
             
             if choice == '0':
-                print("👋 再见!")
+                print("再见")
                 sys.exit(0)
             
             idx = int(choice) - 1
             if 0 <= idx < len(nodes):
                 break
-            print("❌ 无效的编号，请重新选择")
+            print("无效的编号，请重新选择")
         except ValueError:
-            print("❌ 请输入数字")
+            print("请输入数字")
     
     selected = nodes[idx]
     ip = selected.get('ip') or selected.get('address')
-    port = selected.get('port', 5000)
+    port = selected.get('port', config.DEFAULT_NODE_PORT)
     
     use_https = input("\n使用HTTPS? (y/N): ").strip().lower()
     scheme = "https" if use_https == 'y' else "http"
@@ -104,7 +105,7 @@ def main():
     output_file = f"node_{ip.replace('.', '_')}.png"
     generate_qr(url, output_file)
     
-    print(f"\n✅ 二维码已生成!")
+    print("\n二维码已生成")
     print(f"   网址: {url}")
     print(f"   文件: {output_file}")
     print()

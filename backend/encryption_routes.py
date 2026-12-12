@@ -1,10 +1,12 @@
-# encryption_routes.py - 磁盘加密管理路由
+import logging
 from flask import Blueprint, jsonify, request
 import sqlite3
 import requests
 from auth import login_required, admin_required
 from common import get_node_from_db, load_nodes_config
-from config import NAS_SHARED_SECRET
+import config
+
+logger = logging.getLogger(__name__)
 
 encryption_bp = Blueprint('encryption', __name__)
 
@@ -23,7 +25,7 @@ def list_encrypted_disks():
 
             # 先检查节点是否在线
             node_url = f"http://{node['ip']}:{node['port']}/api/disks"
-            headers = {"X-NAS-Secret": NAS_SHARED_SECRET}
+            headers = {"X-NAS-Secret": config.NAS_SHARED_SECRET}
 
             try:
                 res = requests.get(node_url, headers=headers, timeout=5)
@@ -41,10 +43,10 @@ def list_encrypted_disks():
                         })
                     return jsonify({"success": True, "disks": disks, "source": "realtime"})
             except requests.exceptions.RequestException as e:
-                print(f"[管理端] 节点 {node_id} 离线，使用缓存数据: {e}")
+                logger.info(f"[管理端] 节点 {node_id} 离线，使用缓存数据: {e}")
 
             # 节点离线，从数据库读取缓存
-            conn = sqlite3.connect('nas_center.db')
+            conn = sqlite3.connect(config.DATABASE_PATH)
             cursor = conn.cursor()
             cursor.execute('''
                 SELECT node_id, mount, status, capacity_gb, is_encrypted, is_locked
@@ -73,7 +75,7 @@ def list_encrypted_disks():
 
         else:
             # 没有指定节点时，从本地数据库读取
-            conn = sqlite3.connect('nas_center.db')
+            conn = sqlite3.connect(config.DATABASE_PATH)
             cursor = conn.cursor()
             cursor.execute('''
                 SELECT node_id, mount, status, capacity_gb, is_encrypted, is_locked
@@ -96,7 +98,7 @@ def list_encrypted_disks():
             return jsonify({"success": True, "disks": disks})
 
     except Exception as e:
-        print(f"[管理端] 获取磁盘列表失败: {e}")
+        logger.warning(f"[管理端] 获取磁盘列表失败: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 @encryption_bp.route('/api/encryption/disk/lock', methods=['POST'])
@@ -116,24 +118,24 @@ def lock_disk():
         return jsonify({"success": False, "error": "节点不存在"}), 404
 
     node_url = f"http://{node['ip']}:{node['port']}/api/internal/encryption/lock-disk"
-    headers = {"X-NAS-Secret": NAS_SHARED_SECRET}
+    headers = {"X-NAS-Secret": config.NAS_SHARED_SECRET}
 
-    print(f"[管理端] 请求节点 {node_id} 锁定磁盘 {mount}")
+    logger.info(f"[管理端] 请求节点 {node_id} 锁定磁盘 {mount}")
 
     try:
         res = requests.post(node_url, json={"drive": mount}, headers=headers, timeout=10)
         if res.status_code == 200 and res.json().get("success"):
-            conn = sqlite3.connect('nas_center.db')
+            conn = sqlite3.connect(config.DATABASE_PATH)
             cursor = conn.cursor()
             cursor.execute("UPDATE disks SET is_locked=1 WHERE node_id=? AND mount=?", (node_id, mount))
             conn.commit()
             conn.close()
-            print(f"[管理端] 节点 {node_id} 磁盘 {mount} 锁定成功 ✅")
+            logger.info(f"[管理端] 节点 {node_id} 磁盘 {mount} 锁定成功 ")
             return jsonify({"success": True})
         else:
             return jsonify({"success": False, "error": res.text}), 500
     except Exception as e:
-        print(f"[管理端] 锁定磁盘异常: {e}")
+        logger.error(f"[管理端] 锁定磁盘异常: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 
@@ -159,18 +161,18 @@ def unlock_disk():
     node_port = node["port"]
     node_url = f"http://{node_ip}:{node_port}/api/internal/encryption/unlock-disk"
 
-    print(f"[管理端] 请求节点 {node_id} ({node_ip}:{node_port}) 解锁磁盘: {mount}")
+    logger.info(f"[管理端] 请求节点 {node_id} ({node_ip}:{node_port}) 解锁磁盘: {mount}")
 
     try:
         payload = {"drive": mount, "password": password}
-        headers = {"X-NAS-Secret": NAS_SHARED_SECRET}
+        headers = {"X-NAS-Secret": config.NAS_SHARED_SECRET}
 
         res = requests.post(node_url, json=payload, headers=headers, timeout=20)
 
         if res.status_code == 200:
             result = res.json()
             if result.get("success"):
-                conn = sqlite3.connect("nas_center.db")
+                conn = sqlite3.connect(config.DATABASE_PATH)
                 cursor = conn.cursor()
                 cursor.execute(
                     "UPDATE disks SET is_locked = 0 WHERE node_id=? AND mount=?",
@@ -179,20 +181,20 @@ def unlock_disk():
                 conn.commit()
                 conn.close()
 
-                print(f"[管理端] 节点 {node_id} 磁盘 {mount} 解锁成功 ✅")
+                logger.info(f"[管理端] 节点 {node_id} 磁盘 {mount} 解锁成功 ")
                 return jsonify({"success": True, "message": result.get("message", "解锁成功")})
             else:
-                print(f"[管理端] 节点执行失败: {result.get('error')}")
+                logger.warning(f"[管理端] 节点执行失败: {result.get('error')}")
                 return jsonify({"success": False, "error": result.get("error", "解锁失败")}), 500
         else:
-            print(f"[管理端] 节点返回HTTP错误 {res.status_code}: {res.text}")
+            logger.warning(f"[管理端] 节点返回HTTP错误 {res.status_code}: {res.text}")
             return jsonify({"success": False, "error": f"节点HTTP错误: {res.text}"}), 500
 
     except requests.exceptions.RequestException as e:
-        print(f"[管理端] 无法连接节点 {node_id}: {e}")
+        logger.warning(f"[管理端] 无法连接节点 {node_id}: {e}")
         return jsonify({"success": False, "error": f"无法连接节点 {node_ip}:{node_port}"}), 500
     except Exception as e:
-        print(f"[管理端] 解锁磁盘异常: {e}")
+        logger.error(f"[管理端] 解锁磁盘异常: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 
@@ -218,18 +220,18 @@ def encrypt_disk():
     node_port = node["port"]
     node_url = f"http://{node_ip}:{node_port}/api/internal/encryption/encrypt-disk"
 
-    print(f"[管理端] 请求节点 {node_id} ({node_ip}:{node_port}) 启用加密: {mount}")
+    logger.info(f"[管理端] 请求节点 {node_id} ({node_ip}:{node_port}) 启用加密: {mount}")
 
     try:
         payload = {"drive": mount, "password": password}
-        headers = {"X-NAS-Secret": NAS_SHARED_SECRET}
+        headers = {"X-NAS-Secret": config.NAS_SHARED_SECRET}
 
         res = requests.post(node_url, json=payload, headers=headers, timeout=300)
 
         if res.status_code == 200:
             result = res.json()
             if result.get("success"):
-                conn = sqlite3.connect("nas_center.db")
+                conn = sqlite3.connect(config.DATABASE_PATH)
                 cursor = conn.cursor()
                 cursor.execute(
                     """
@@ -242,33 +244,33 @@ def encrypt_disk():
                 conn.commit()
                 conn.close()
 
-                print(f"[管理端] 节点 {node_id} 磁盘 {mount} 加密成功 ✅")
+                logger.info(f"[管理端] 节点 {node_id} 磁盘 {mount} 加密成功 ")
                 return jsonify({
                     "success": True,
                     "message": result.get("message", "磁盘加密完成"),
                     "details": result.get("details", {})
                 })
             else:
-                print(f"[管理端] 节点执行失败: {result.get('error')}")
+                logger.warning(f"[管理端] 节点执行失败: {result.get('error')}")
                 return jsonify({
                     "success": False,
                     "error": result.get("error", "节点执行失败")
                 }), 500
         else:
-            print(f"[管理端] 节点返回异常状态: {res.status_code}, 内容: {res.text}")
+            logger.error(f"[管理端] 节点返回异常状态: {res.status_code}, 内容: {res.text}")
             return jsonify({
                 "success": False,
                 "error": f"节点HTTP错误: {res.text}"
             }), 500
 
     except requests.exceptions.RequestException as e:
-        print(f"[管理端] 无法连接节点 {node_id}: {e}")
+        logger.warning(f"[管理端] 无法连接节点 {node_id}: {e}")
         return jsonify({
             "success": False,
             "error": f"无法连接节点 {node_ip}:{node_port}"
         }), 500
     except Exception as e:
-        print(f"[管理端] 启用加密异常: {e}")
+        logger.error(f"[管理端] 启用加密异常: {e}")
         return jsonify({
             "success": False,
             "error": str(e)
@@ -293,26 +295,26 @@ def decrypt_disk():
         return jsonify({"success": False, "error": "节点不存在"}), 404
 
     node_url = f"http://{node['ip']}:{node['port']}/api/internal/encryption/decrypt-disk"
-    headers = {"X-NAS-Secret": NAS_SHARED_SECRET}
+    headers = {"X-NAS-Secret": config.NAS_SHARED_SECRET}
 
-    print(f"[管理端] 请求节点 {node_id} 永久解密磁盘 {mount}")
+    logger.info(f"[管理端] 请求节点 {node_id} 永久解密磁盘 {mount}")
 
     try:
         res = requests.post(node_url, json={"drive": mount, "password": password}, headers=headers, timeout=10)
         if res.status_code == 200 and res.json().get("success"):
-            conn = sqlite3.connect('nas_center.db')
+            conn = sqlite3.connect(config.DATABASE_PATH)
             cursor = conn.cursor()
             cursor.execute("UPDATE disks SET is_encrypted=0, is_locked=0 WHERE node_id=? AND mount=?", (node_id, mount))
             conn.commit()
             conn.close()
-            print(f"[管理端] 节点 {node_id} 磁盘 {mount} 解密成功 ✅")
+            logger.info(f"[管理端] 节点 {node_id} 磁盘 {mount} 解密成功 ")
             return jsonify({"success": True})
         else:
-            print(f"[管理端] 节点响应错误: {res.text}")
+            logger.warning(f"[管理端] 节点响应错误: {res.text}")
             return jsonify({"success": False, "error": res.text}), 500
 
     except Exception as e:
-        print(f"[管理端] 永久解密异常: {e}")
+        logger.error(f"[管理端] 永久解密异常: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 
@@ -334,17 +336,17 @@ def change_disk_password():
         return jsonify({"success": False, "error": "节点不存在"}), 404
 
     node_url = f"http://{node['ip']}:{node['port']}/api/internal/encryption/change-password"
-    headers = {"X-NAS-Secret": NAS_SHARED_SECRET}
+    headers = {"X-NAS-Secret": config.NAS_SHARED_SECRET}
 
-    print(f"[管理端] 请求节点 {node_id} 修改密码: {mount}")
+    logger.info(f"[管理端] 请求节点 {node_id} 修改密码: {mount}")
 
     try:
         res = requests.post(node_url, json={"drive": mount, "new_password": new_pw}, headers=headers, timeout=10)
         if res.status_code == 200 and res.json().get("success"):
-            print(f"[管理端] 节点 {node_id} 磁盘 {mount} 密码修改成功 ✅")
+            logger.info(f"[管理端] 节点 {node_id} 磁盘 {mount} 密码修改成功 ")
             return jsonify({"success": True})
         else:
             return jsonify({"success": False, "error": res.text}), 500
     except Exception as e:
-        print(f"[管理端] 修改密码异常: {e}")
+        logger.error(f"[管理端] 修改密码异常: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
