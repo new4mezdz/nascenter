@@ -29,19 +29,24 @@ def get_users():
 @user_bp.route('/api/users', methods=['POST'])
 def create_user():
     """创建用户"""
-    data = request.json
+    data = request.json or {}
+    if not data.get('username') or not data.get('password'):
+        return jsonify({"error": "用户名和密码不能为空"}), 400
+
     conn = sqlite3.connect(config.DATABASE_PATH)
-    cursor = conn.cursor()
-
-    cursor.execute('''
-        INSERT INTO users (username, password_hash, role, email)
-        VALUES (?, ?, ?, ?)
-    ''', (data['username'], data['password'], data['role'], data.get('email', '')))
-
-    conn.commit()
-    new_id = cursor.lastrowid
-    conn.close()
-    return jsonify({"success": True, "user_id": new_id})
+    try:
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT INTO users (username, password_hash, role, email)
+            VALUES (?, ?, ?, ?)
+        ''', (data['username'], data['password'], data.get('role') or 'user', data.get('email', '')))
+        conn.commit()
+        return jsonify({"success": True, "user_id": cursor.lastrowid})
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "用户名已存在"}), 400
+    finally:
+        # 出错时也要关连接，否则失败的写事务会一直占着数据库锁
+        conn.close()
 
 
 @user_bp.route('/api/users/<int:user_id>', methods=['PUT'])

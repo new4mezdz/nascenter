@@ -3686,7 +3686,7 @@ saveIconLayout() {
             alert('用户创建成功');
             await this.loadUsers(window); // 重新加载用户
         } catch (error) {
-            alert('创建用户失败: ' + (error.response?.data?.message || error.message));
+            alert('创建用户失败: ' + (error.response?.data?.error || error.response?.data?.message || error.message));
         }
     },
 async updateNodePolicy(nodeId, policy) {
@@ -4112,7 +4112,7 @@ async changePassword(window, nodeId, mount) {
       new_password: newPassword
     });
     if (res.data.success) {
-      alert('密码修改成功');
+      alert(res.data.message || '密码修改成功');
     }
   } catch (err) {
     alert('修改密码失败: ' + (err.response?.data?.error || err.message));

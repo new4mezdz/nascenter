@@ -342,11 +342,15 @@ def change_disk_password():
 
     try:
         res = requests.post(node_url, json={"drive": mount, "new_password": new_pw}, headers=headers, timeout=10)
-        if res.status_code == 200 and res.json().get("success"):
+        try:
+            body = res.json()
+        except ValueError:
+            body = {}
+        if res.status_code == 200 and body.get("success"):
             logger.info(f"[管理端] 节点 {node_id} 磁盘 {mount} 密码修改成功 ")
-            return jsonify({"success": True})
-        else:
-            return jsonify({"success": False, "error": res.text}), 500
+            return jsonify({"success": True, "message": body.get("message")})
+        # 节点返回的是 JSON，直接转发原文会让中文变成 \uXXXX
+        return jsonify({"success": False, "error": body.get("error") or res.text}), 500
     except Exception as e:
         logger.error(f"[管理端] 修改密码异常: {e}")
         return jsonify({"success": False, "error": str(e)}), 500

@@ -626,12 +626,12 @@ def get_ec_status():
             'health': 'healthy'
         }
 
-    # 获取所有节点的单节点EC状态
-    cursor.execute('SELECT node_id, ip, port, name FROM nodes')
+    # 获取所有节点的单节点EC状态。nodes 表没有名称列，和其他接口一样用 node_id 当名称
+    cursor.execute('SELECT node_id, ip, port FROM nodes')
     nodes = cursor.fetchall()
 
     for node in nodes:
-        node_id, ip, port, name = node
+        node_id, ip, port = node
         try:
             response = requests.get(
                 f"http://{ip}:{port}/api/ec_config",
@@ -643,7 +643,7 @@ def get_ec_status():
                 if data.get('config') and (data['config'].get('scheme') or data['config'].get('k')):
                     result['single_ec_nodes'].append({
                         'node_id': node_id,
-                        'node_name': name,
+                        'node_name': node_id,
                         'ip': ip,
                         'config': data['config'],
                         'health': 'healthy',
