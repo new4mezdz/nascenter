@@ -93,13 +93,13 @@ profileForm: {
 },
             // 桌面图标
 desktopIcons: JSON.parse(safeStorage.getItem('adminDesktopIcons')) || [
-    { id: 'nodes', emoji: '🖥️', label: '节点管理', action: 'openNodeManagement', order: 0 },
-    { id: 'space', emoji: '📦', label: '空间分配', action: 'openSpaceAllocation', order: 1 },
-    { id: 'permission', emoji: '🔒', label: '权限设置', action: 'openPermissionSettings', order: 2 },
-    { id: 'encryption', emoji: '🔐', label: '加密管理', action: 'openEncryptionManager', order: 3 },
-    { id: 'ec', emoji: '🛡️', label: '纠删码配置', action: 'openECConfig', order: 4 },
-    { id: 'files', emoji: '📁', label: '文件管理', action: 'openFileManager', order: 5 },
-    { id: 'monitor', emoji: '📊', label: '系统监控', action: 'openSystemMonitor', order: 6 },
+    { id: 'nodes', icon: 'server', label: '节点管理', action: 'openNodeManagement', order: 0 },
+    { id: 'space', icon: 'cube', label: '空间分配', action: 'openSpaceAllocation', order: 1 },
+    { id: 'permission', icon: 'key', label: '权限设置', action: 'openPermissionSettings', order: 2 },
+    { id: 'encryption', icon: 'lock', label: '加密管理', action: 'openEncryptionManager', order: 3 },
+    { id: 'ec', icon: 'shield', label: '纠删码配置', action: 'openECConfig', order: 4 },
+    { id: 'files', icon: 'folder', label: '文件管理', action: 'openFileManager', order: 5 },
+    { id: 'monitor', icon: 'chart-bar', label: '系统监控', action: 'openSystemMonitor', order: 6 },
 ],
 iconEditMode: false,
 draggedIcon: null,
@@ -131,7 +131,7 @@ syncProgress: {
                 id: null,
                 name: '',
                 description: '',
-                icon: '📁',
+                icon: 'folder',
                 nodes: []
             },
             availableNodes: [],  // 所有可用节点列表
@@ -179,6 +179,12 @@ bgPresets: [
         };
     },
     mounted() {
+    // 旧版本保存的桌面布局只有 emoji 字段，换成图标名（权限设置原来也是锁，改用钥匙以区分加密管理）
+    this.desktopIcons.forEach(item => {
+        if (!item.icon && item.emoji) {
+            item.icon = item.id === 'permission' ? 'key' : (resolveIcon(item.emoji) || item.emoji);
+        }
+    });
     this.updateTime();
     setInterval(() => this.updateTime(), 1000);
     this.openNodeManagement();
@@ -218,7 +224,6 @@ bgPresets: [
     this.windows.push(win);
     return win;
 },
-
 
 
 // 自动刷新所有窗口数据
@@ -306,8 +311,7 @@ refreshAllWindowsData() {
         closeAllMenus() {
             this.showStartMenu = false;
         },
-        // ============ 节点管理 ============
-
+        // 节点管理
 
 
 async renameNode(window, node) {
@@ -346,7 +350,7 @@ async renameNode(window, node) {
             const win = this.createWindow({
                 type: 'nodes',
                 title: '节点管理',
-                icon: '🖥️',
+                icon: 'server',
                 width: 1200,
                 height: 700,
                 nodes: [],
@@ -382,7 +386,7 @@ async renameNode(window, node) {
         },
 
 
-// ========== 跨节点EC方法 ==========
+// 跨节点EC方法
 countSelectedCrossDisks(window) {
     let count = 0;
     for (let nodeId in window.crossEcForm.selectedDisks) {
@@ -534,7 +538,7 @@ async deleteCrossEcConfig(window) {
 
         let confirmMsg = '确定删除跨节点EC配置？';
         if (fileCount > 0) {
-            confirmMsg = `⚠️ EC池中有 ${fileCount} 个文件！\n\n删除配置后这些文件的分片数据仍保留在各磁盘上，但将无法正常读取。\n\n建议先导出文件再删除配置。\n\n是否继续删除？`;
+            confirmMsg = `EC池中有 ${fileCount} 个文件！\n\n删除配置后这些文件的分片数据仍保留在各磁盘上，但将无法正常读取。\n\n建议先导出文件再删除配置。\n\n是否继续删除？`;
         }
 
         if (!confirm(confirmMsg)) return;
@@ -573,7 +577,7 @@ async deleteCrossEcConfig(window) {
         alert('删除失败: ' + (e.response?.data?.error || e.message));
     }
 },
-// ========== 单节点EC方法 ==========
+// 单节点EC方法
 async selectNodeForSingleEc(win, node) {
     win.selectedSingleEcNode = node;
     win.singleEcLoading = true;
@@ -655,7 +659,6 @@ async saveSingleEcConfig(win) {
 },
 
 
-
 async deleteSingleEcConfig(win) {
     try {
         const nodeId = win.selectedSingleEcNode.id;
@@ -672,7 +675,7 @@ async deleteSingleEcConfig(win) {
 
         let confirmMsg = '确定删除该节点的EC配置？';
         if (fileCount > 0) {
-            confirmMsg = `⚠️ EC池中有 ${fileCount} 个文件！\n\n删除配置后这些文件的分片数据仍保留在磁盘上，但将无法正常读取。\n\n建议先导出文件再删除配置。\n\n是否继续删除？`;
+            confirmMsg = `EC池中有 ${fileCount} 个文件！\n\n删除配置后这些文件的分片数据仍保留在磁盘上，但将无法正常读取。\n\n建议先导出文件再删除配置。\n\n是否继续删除？`;
         }
 
         if (!confirm(confirmMsg)) return;
@@ -723,7 +726,7 @@ async exportAllEcFiles(type, nodeId) {
         throw e;
     }
 },
-// ========== EC上传方法 ==========
+// EC上传方法
 handleEcFileDrop(e, window) {
     const files = Array.from(e.dataTransfer.files);
     if (!window) {
@@ -734,7 +737,7 @@ handleEcFileDrop(e, window) {
         window.ecUploadFiles.push(...files);
     }
 },
-// ========== EC状态监控方法 ==========
+// EC状态监控方法
 async loadEcStatus(window) {
     window.ecStatusLoading = true;
     window.ecStatus = { cross_ec: null, single_ec_nodes: [] };
@@ -1280,15 +1283,15 @@ async loadEcFiles(win) {
 getFileIcon(filename) {
     const ext = filename.split('.').pop()?.toLowerCase();
     const icons = {
-        'pdf': '📕', 'doc': '📘', 'docx': '📘', 'xls': '📗', 'xlsx': '📗',
-        'ppt': '📙', 'pptx': '📙', 'txt': '📄', 'md': '📝',
-        'jpg': '🖼️', 'jpeg': '🖼️', 'png': '🖼️', 'gif': '🖼️', 'webp': '🖼️',
-        'mp4': '🎬', 'avi': '🎬', 'mkv': '🎬', 'mov': '🎬',
-        'mp3': '🎵', 'wav': '🎵', 'flac': '🎵',
-        'zip': '📦', 'rar': '📦', '7z': '📦', 'tar': '📦', 'gz': '📦',
-        'js': '📜', 'py': '🐍', 'html': '🌐', 'css': '🎨', 'json': '📋'
+        'pdf': 'file-pdf', 'doc': 'file-word', 'docx': 'file-word', 'xls': 'file-excel', 'xlsx': 'file-excel',
+        'ppt': 'file-ppt', 'pptx': 'file-ppt', 'txt': 'file-text', 'md': 'file-text',
+        'jpg': 'file-image', 'jpeg': 'file-image', 'png': 'file-image', 'gif': 'file-image', 'webp': 'file-image',
+        'mp4': 'file-video', 'avi': 'file-video', 'mkv': 'file-video', 'mov': 'file-video',
+        'mp3': 'file-audio', 'wav': 'file-audio', 'flac': 'file-audio',
+        'zip': 'file-archive', 'rar': 'file-archive', '7z': 'file-archive', 'tar': 'file-archive', 'gz': 'file-archive',
+        'js': 'file-code', 'py': 'file-code', 'html': 'file-code', 'css': 'file-code', 'json': 'file-code'
     };
-    return icons[ext] || '📄';
+    return icons[ext] || 'file';
 },
 
 formatFileSize(bytes) {
@@ -1354,9 +1357,8 @@ async startEcUpload(window) {
 },
 
 
-
 async deleteNode(window, node) {
-    const confirmMsg = `确定要删除节点 "${node.name}" 吗？\n\n⚠️ 此操作将从管理中心移除该节点的配置信息。`;
+    const confirmMsg = `确定要删除节点 "${node.name}" 吗？\n\n此操作将从管理中心移除该节点的配置信息。`;
 
     if (!confirm(confirmMsg)) {
         return;
@@ -1375,7 +1377,7 @@ async deleteNode(window, node) {
         );
 
         if (response.data.success) {
-            alert(`✅ 节点 "${node.name}" 已成功删除`);
+            alert(`节点 "${node.name}" 已成功删除`);
             this.loadNodesData(window);
         }
     } catch (error) {
@@ -1389,7 +1391,6 @@ async deleteNode(window, node) {
         return;
     }
 
-    console.log('[DEBUG] 开始访问节点:', node.id);
 
     try {
         const response = await axios.post(`${this.apiBaseUrl}/api/generate-node-access-token`, {
@@ -1404,7 +1405,6 @@ async deleteNode(window, node) {
             // 通过管理端代理访问内网节点。
             const proxyUrl = `${this.apiBaseUrl}/proxy/node/${node.id}/desktop?token=${token}`;
 
-            console.log('[DEBUG] 代理访问URL:', proxyUrl);
 
             const isMobile = window.innerWidth <= 768;
 
@@ -1417,11 +1417,11 @@ async deleteNode(window, node) {
                 }
             }
         } else {
-            alert(`❌ 生成访问令牌失败: ${response.data.error}`);
+            alert(`生成访问令牌失败: ${response.data.error}`);
         }
     } catch (error) {
         console.error('生成访问令牌失败:', error);
-        alert('❌ 生成访问令牌失败: ' + (error.response?.data?.error || error.message));
+        alert('生成访问令牌失败: ' + (error.response?.data?.error || error.message));
     }
 },
         async viewNodeDisks(window, node) {
@@ -1440,7 +1440,6 @@ async deleteNode(window, node) {
             try {
                 const response = await axios.get(`${this.apiBaseUrl}/api/nodes/${node.id}/disks`);
 
-                console.log('[DEBUG] 磁盘信息响应:', response.data);
 
                 if (response.data && response.data.disks) {
                     window.selectedNodeDisks.disks = response.data.disks;
@@ -1493,12 +1492,12 @@ async deleteNode(window, node) {
     },
 
 
-// ============ 空间分配 ============
+// 空间分配
 openSpaceAllocation() {
     const win = this.createWindow({
         type: 'space-allocation',
         title: '空间分配',
-        icon: '📦',
+        icon: 'cube',
         width: 1100,
         height: 750,
         spaceTab: 'cross-node',
@@ -1513,18 +1512,18 @@ openSpaceAllocation() {
         poolLoading: false,
         // 逻辑卷表单
         showVolumeDialog: false,
-        volumeForm: { name: '', display_name: '', icon: '📁', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' },
+        volumeForm: { name: '', display_name: '', icon: 'folder', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' },
         volumeEditMode: false,
         // 添加磁盘
         showAddDiskDialog: false,
         selectedNewDisk: null,
-        // ===== 跨节点池相关 =====
+        // 跨节点池相关
         crossPools: [],
         crossPoolsLoading: false,
         selectedCrossPool: null,
         crossPoolVolumes: [],
         showCrossVolumeDialog: false,
-        crossVolumeForm: { name: '', display_name: '', icon: '📁', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' },
+        crossVolumeForm: { name: '', display_name: '', icon: 'folder', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' },
         crossVolumeEditMode: false,
         showCreatePoolDialog: false,
         rebuildingIndex: false,
@@ -1551,7 +1550,7 @@ async loadNodesForSpaceAllocation(win) {
 },
 
 
-// ========== 跨节点池管理 ==========
+// 跨节点池管理
 
 // 加载跨节点池列表
 async loadCrossPools(win) {
@@ -1804,7 +1803,7 @@ async loadCrossPoolVolumes(win) {
 
 // 打开创建跨节点逻辑卷对话框
 openCreateCrossVolumeDialog(win) {
-    win.crossVolumeForm = { name: '', display_name: '', icon: '📁', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' };
+    win.crossVolumeForm = { name: '', display_name: '', icon: 'folder', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' };
     win.crossVolumeEditMode = false;
     win.showCrossVolumeDialog = true;
 },
@@ -1826,7 +1825,7 @@ if (vol.quota && vol.quota > 0) {
 win.crossVolumeForm = {
     name: vol.name,
     display_name: vol.display_name || '',
-    icon: vol.icon || '📁',
+    icon: resolveIcon(vol.icon) || vol.icon || 'folder',
     strategy: vol.strategy || 'largest_free',
     quota: quotaValue,
     quotaUnit: quotaUnit
@@ -1866,7 +1865,7 @@ async saveCrossVolume(win) {
         win.showCrossVolumeDialog = false;
         this.loadCrossPoolVolumes(win);
     } catch (e) {
-        alert('操作失败: ' + (e.response?.data?.detail || e.message));
+        alert('操作失败: ' + (e.response?.data?.error || e.response?.data?.detail || e.message));
     }
 },
 
@@ -2054,7 +2053,7 @@ async rebalancePool(win, dryRun = true) {
 
 // 打开创建逻辑卷对话框
 openCreateVolumeDialog(win) {
-    win.volumeForm = { name: '', display_name: '', icon: '📁', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' };
+    win.volumeForm = { name: '', display_name: '', icon: 'folder', strategy: 'largest_free', quota: 0, quotaUnit: 'GB' };
     win.volumeEditMode = false;
     win.showVolumeDialog = true;
 },
@@ -2076,7 +2075,7 @@ if (vol.quota && vol.quota > 0) {
 win.volumeForm = {
     name: vol.name,
     display_name: vol.display_name,
-    icon: vol.icon || '📁',
+    icon: resolveIcon(vol.icon) || vol.icon || 'folder',
     strategy: vol.strategy || 'largest_free',
     quota: quotaValue,
     quotaUnit: quotaUnit
@@ -2135,12 +2134,12 @@ async deleteVolume(win, volName) {
     }
 },
 
-        // ============ 权限设置 ============
+        // 权限设置
         openPermissionSettings() {
             const win = this.createWindow({
                 type: 'permissions',
                 title: '权限管理',
-                icon: '🔒',
+                icon: 'key',
                 width: 1100,
                 height: 700,
                 users: [],
@@ -2224,12 +2223,12 @@ window.groups = groupsRes.data.map(group => ({
 },
 
 
-    // ============ 加密管理 ============
+    // 加密管理
    openEncryptionManager() {
   const win = this.createWindow({
     type: 'encryption',
     title: '加密管理',
-    icon: '🔐',
+    icon: 'lock',
     width: 1100,
     height: 700,
     encryptionView: 'overview',
@@ -2281,22 +2280,22 @@ async saveSecret() {
         });
 
         if (res.data.success) {
-            alert("✅ " + res.data.message);
+            alert("" + res.data.message);
             this.showSecretDialog = false;
         }
     } catch (e) {
         console.error(e);
         const errorMsg = e.response?.data?.error || "请求失败";
-        alert("❌ 修改失败: " + errorMsg);
+        alert("修改失败: " + errorMsg);
     }
 },
 
-    // ============ 纠删码配置 ============
+    // 纠删码配置
 openECConfig() {
     const win = this.createWindow({
         type: 'ec-config',
         title: '纠删码配置',
-        icon: '🛡️',
+        icon: 'shield',
         width: 1100,
         height: 700,
         ecTab: 'cross-node',
@@ -2399,7 +2398,6 @@ async loadECConfig(win) {
 },
 
 
-
 // 如果没有选中节点,不能保存配置
 async saveECConfig(win) {
     if (!win.selectedNodeId) {
@@ -2443,12 +2441,12 @@ async deleteECConfig(win) {
     }
 },
 
-    // ============ 系统监控 ============
+    // 系统监控
     openSystemMonitor() {
         const win = this.createWindow({
             type: 'system-monitor',
             title: '系统监控',
-            icon: '📊',
+            icon: 'chart-bar',
             width: 1000,
             height: 700,
 
@@ -2463,7 +2461,7 @@ async deleteECConfig(win) {
     },
 
 
-// ============ 客户端同步 ============
+// 客户端同步
 async openSyncClientDialog() {
     this.showStartMenu = false;
 
@@ -2563,16 +2561,13 @@ async startSyncClient() {
 
 async fetchNodeMonitorStats(nodeId) {
     try {
-        console.log('=== (自动刷新) 获取节点监控数据 ===', nodeId);
         const response = await axios.get(`${this.apiBaseUrl}/api/nodes/${nodeId}/monitor-stats`);
         const data = response.data;
-        console.log('返回数据:', data);
 
         const monitorWindow = this.windows.find(w => w.type === 'system-monitor' && w.monitorView === 'detail');
         if (monitorWindow && monitorWindow.selectedNodeId === nodeId) {
             monitorWindow.selectedNodeStats = { ...data };  // 使用展开运算符
             monitorWindow.loading = false;
-            console.log('已更新窗口数据:', monitorWindow.selectedNodeStats); // 添加调试日志
         }
     } catch (error) {
         console.error('获取失败:', error);
@@ -2586,12 +2581,12 @@ refreshNodeMonitorStats() {
   }
 },
 
-// [新] 打开文件管理器
+// 打开文件管理器
     openFileExplorer() {
         const win = this.createWindow({
             type: 'file-explorer',
             title: '文件管理器',
-            icon: '🗂️',
+            icon: 'collection',
             width: 900,
             height: 600,
             // 窗口状态
@@ -2606,7 +2601,7 @@ refreshNodeMonitorStats() {
         this.loadNodesForFileExplorer(win);
     },
 
-// [新] 为文件管理器加载节点列表 (复用 /api/nodes 接口)
+// 为文件管理器加载节点列表 (复用 /api/nodes 接口)
     async loadNodesForFileExplorer(window) {
         window.loading = true;
         try {
@@ -2630,20 +2625,19 @@ refreshNodeMonitorStats() {
         }
     },
 
-// [新] 加载文件列表 (调用我们的新网关API)
+// 加载文件列表，经管理端 file_routes 转发到节点
     async loadFiles(window, path) {
         window.loading = true;
         window.error = null;
         window.currentPath = path;
         try {
-            // 调用 oldapp.py 中新的 /api/files/.../list 接口
             const res = await axios.get(`${this.apiBaseUrl}/api/files/${window.selectedNodeId}/list`, {
                 params: {path: path}
             });
             window.files = res.data.files;
         } catch (error) {
             console.error("加载文件列表失败:", error);
-            // 这将显示来自 oldapp.py 的 "权限不足" 错误
+            // 节点返回的错误信息（如"权限不足"）直接显示
             window.error = error.response?.data?.message || "加载文件列表失败";
         } finally {
             window.loading = false;
@@ -2651,9 +2645,7 @@ refreshNodeMonitorStats() {
     },
 
 
-
-
-    // ========== 文件管理 ==========
+    // 文件管理
 openFileManager() {
     const existing = this.windows.find(w => w.type === 'file-manager');
     if (existing) {
@@ -2670,7 +2662,8 @@ openFileManager() {
         previewFile: null,
         id: Date.now(),
         type: 'file-manager',
-        title: '📁 文件管理',
+        title: '文件管理',
+        icon: 'folder',
         width: 1000,
         height: 600,
         x: 120,
@@ -2797,7 +2790,6 @@ async loadCrossPoolFiles(win, pool) {
     // 加载跨节点EC卷的文件列表
     await this.loadCrossEcFiles(win);
 },
-
 
 
   async loadCrossEcFiles(win) {
@@ -3141,7 +3133,7 @@ async performCrossEcHealthCheck(win) {
     }
     win.crossEcHealthChecking = false;
 },
-// ========== 单节点EC方法 ==========
+// 单节点EC方法
 async openExportSingleEcDialog(win) {
     win.showExportSingleEcDialog = true;
     win.singleExportForm = { selectedDisk: null, exportPath: 'ec_export' };
@@ -3449,7 +3441,7 @@ else if (win.selectedVolumeType === 'single-ec') {
         this.loadFmFiles(win);
     }
 },
-// [新] 创建文件夹 (调用我们的新网关API)
+// 创建文件夹，经管理端 file_routes 转发
     async mkdirInFileExplorer(window) {
         const folderName = prompt("请输入新文件夹名称:");
         if (!folderName) return;
@@ -3463,7 +3455,6 @@ else if (win.selectedVolumeType === 'single-ec') {
         const path = (window.currentPath === '/' ? '' : window.currentPath) + '/' + folderName;
 
         try {
-            // 调用 oldapp.py 中新的 /api/files/.../mkdir 接口
             await axios.post(`${this.apiBaseUrl}/api/files/${window.selectedNodeId}/mkdir`, {
                 path: path
             });
@@ -3503,8 +3494,6 @@ else if (win.selectedVolumeType === 'single-ec') {
         window.selectedNodeDisks = disksRes.data.disks || [];
 
         window.monitorView = 'detail';
-        console.log('设置监控数据:', window.selectedNodeStats);
-        console.log('磁盘数据:', window.selectedNodeDisks);
     } catch (error) {
         console.error('加载节点详细监控数据失败:', error);
         alert('加载节点详细监控数据失败');
@@ -3561,7 +3550,7 @@ else if (win.selectedVolumeType === 'single-ec') {
         const win = this.createWindow({
             type: 'user-management',
             title: '用户管理',
-            icon: '👥',
+            icon: 'users',
             width: 1100,
             height: 600,
             users: [],
@@ -3586,7 +3575,7 @@ else if (win.selectedVolumeType === 'single-ec') {
     },
 
 
-    // ========== 桌面图标拖拽 ==========
+    // 桌面图标拖拽
 handleIconDblClick(icon) {
     if (this.iconEditMode) return;
     if (icon.action && typeof this[icon.action] === 'function') {
@@ -3666,7 +3655,6 @@ onIconDrop(event, targetIcon) {
 saveIconLayout() {
     safeStorage.setItem('adminDesktopIcons', JSON.stringify(this.desktopIcons));
 },
-
 
 
     async createUser(window) {
@@ -3906,8 +3894,7 @@ async saveProfile() {
     },
 
 
-
-// ============ 加密管理逻辑 ============
+// 加密管理逻辑
 // 加载节点列表
 async loadEncryptionNodes(window) {
   try {
@@ -4081,11 +4068,11 @@ async lockDisk(window, nodeId, mount) {
 },
 
 async decryptDisk(window, nodeId, mount) {
-  // 1. 先提示用户输入密码
-  const password = prompt("⚠️ 请输入加密密码以永久解密此磁盘:\n\n解密后数据将不再受加密保护！");
+  // 先提示用户输入密码
+  const password = prompt("请输入加密密码以永久解密此磁盘:\n\n解密后数据将不再受加密保护！");
   if (!password) return;  // 用户取消
 
-  // 2. 确认操作
+  // 确认操作
   if (!confirm(`确认要使用密码永久解密磁盘 ${mount} 吗？\n\n此操作不可逆！`)) return;
 
   try {
@@ -4095,14 +4082,14 @@ async decryptDisk(window, nodeId, mount) {
       password: password
     });
     if (res.data.success) {
-      alert('✅ 磁盘已永久解密');
+      alert('磁盘已永久解密');
       await this.loadEncryptionDisks(window);
     } else {
-      alert('❌ ' + (res.data.error || '解密失败'));
+      alert('' + (res.data.error || '解密失败'));
     }
   } catch (error) {
     console.error('解密请求失败:', error);
-    alert('❌ 请求失败: ' + (error.response?.data?.error || error.message));
+    alert('请求失败: ' + (error.response?.data?.error || error.message));
   }
 },
 
@@ -4189,19 +4176,17 @@ async confirmCreateNodePool(win) {
 },
 
 
-
-
 openCreateGroupDialog() {
-    // 1. 重置 groupForm 为初始创建状态
+    // 重置 groupForm 为初始创建状态
     this.groupForm = {
         id: null,
         name: '',
         description: '',
-        icon: '📁', // 默认图标
+        icon: 'folder', // 默认图标
         nodes: [] // 清空已选择的节点
     };
 
-    // 2. 设置对话框模式
+    // 设置对话框模式
     this.groupDialogMode = 'create';
 
     // 3. 准备可用节点列表
@@ -4218,7 +4203,7 @@ openCreateGroupDialog() {
         console.warn('未找到权限管理窗口 (type: permissions)');
     }
 
-    // 4. 显示对话框
+    // 显示对话框
     this.showGroupDialog = true;
 },
 
@@ -4238,7 +4223,7 @@ openAboutDialog() {
             id: group.group_id || group.id,
             name: group.name,
             description: group.description || '',
-            icon: group.icon || '📁',
+            icon: resolveIcon(group.icon) || group.icon || 'folder',
             nodes: Array.isArray(group.nodes) ? [...group.nodes] : (group.nodes ? JSON.parse(group.nodes) : [])
         };
         this.availableNodes = window.nodes || [];
@@ -4252,7 +4237,7 @@ openAboutDialog() {
             id: null,
             name: '',
             description: '',
-            icon: '📁',
+            icon: 'folder',
             nodes: []
         };
     },
@@ -4272,7 +4257,7 @@ const res = await axios.post(`${this.apiBaseUrl}/api/node-groups`, {
     group_name: this.groupForm.name,
     description: this.groupForm.description,
     icon: this.groupForm.icon,
-    node_ids: this.groupForm.nodes  // 改成 node_ids
+    node_ids: this.groupForm.nodes
 });
 
                 if (res.data.success) {
@@ -4293,7 +4278,7 @@ const res = await axios.put(
         group_name: this.groupForm.name,
         description: this.groupForm.description,
         icon: this.groupForm.icon,
-        node_ids: this.groupForm.nodes  // 改成 node_ids
+        node_ids: this.groupForm.nodes
     }
 );
 
@@ -4333,11 +4318,7 @@ const res = await axios.put(
     },
 
 
-
-
-    // ============================================
     // 用户节点权限管理
-    // ============================================
 
 
     async openUserAccessDetail(user) {
@@ -4472,4 +4453,4 @@ const res = await axios.put(
 
      }
 
-}).mount('#app');
+}).component('ui-icon', UiIcon).mount('#app');

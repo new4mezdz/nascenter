@@ -1,21 +1,21 @@
 const helpContent = {
     // 目录
     chapters: [
-        { id: 'quickstart', title: '快速入门', icon: '🚀' },
-        { id: 'nodes', title: '节点管理', icon: '🖥️' },
-        { id: 'space', title: '空间分配', icon: '📦' },
-        { id: 'permission', title: '权限设置', icon: '🔒' },
-        { id: 'encryption', title: '加密管理', icon: '🔐' },
-        { id: 'ec', title: '纠删码配置', icon: '🛡️' },
-        { id: 'files', title: '文件管理', icon: '📁' },
-        { id: 'monitor', title: '系统监控', icon: '📊' },
-        { id: 'settings', title: '系统设置', icon: '⚙️' },
-        { id: 'faq', title: '常见问题', icon: '💡' }
+        { id: 'quickstart', title: '快速入门', icon: 'rocket' },
+        { id: 'nodes', title: '节点管理', icon: 'server' },
+        { id: 'space', title: '空间分配', icon: 'cube' },
+        { id: 'permission', title: '权限设置', icon: 'key' },
+        { id: 'encryption', title: '加密管理', icon: 'lock' },
+        { id: 'ec', title: '纠删码配置', icon: 'shield' },
+        { id: 'files', title: '文件管理', icon: 'folder' },
+        { id: 'monitor', title: '系统监控', icon: 'chart-bar' },
+        { id: 'settings', title: '系统设置', icon: 'cog' },
+        { id: 'faq', title: '常见问题', icon: 'lightbulb' }
     ],
 
     // 各章节内容
     sections: {
-        // ========== 快速入门 ==========
+        // 快速入门
         quickstart: {
             title: '快速入门',
             blocks: [
@@ -45,7 +45,7 @@ const helpContent = {
             ]
         },
 
-        // ========== 节点管理 ==========
+        // 节点管理
         nodes: {
             title: '节点管理',
             blocks: [
@@ -54,9 +54,9 @@ const helpContent = {
 
                 { type: 'heading', content: '节点状态说明' },
                 { type: 'list', items: [
-                    { label: '🟢 在线', desc: '节点运行正常，可以访问' },
-                    { label: '🔴 离线', desc: '节点无法连接，请检查网络和设备状态' },
-                    { label: '🟡 警告', desc: '节点存在异常，如磁盘空间不足等' }
+                    { icon: 'dot-green', label: '在线', desc: '节点运行正常，可以访问' },
+                    { icon: 'dot-red', label: '离线', desc: '节点无法连接，请检查网络和设备状态' },
+                    { icon: 'dot-yellow', label: '警告', desc: '节点存在异常，如磁盘空间不足等' }
                 ]},
 
                 { type: 'heading', content: '添加节点' },
@@ -87,7 +87,7 @@ const helpContent = {
             ]
         },
 
-        // ========== 空间分配 ==========
+        // 空间分配
 space: {
     title: '空间分配',
     blocks: [
@@ -148,7 +148,7 @@ space: {
     ]
 },
 
-        // ========== 权限设置 ==========
+        // 权限设置
         permission: {
             title: '权限设置',
             blocks: [
@@ -157,23 +157,23 @@ space: {
 
 { type: 'heading', content: '用户角色' },
 { type: 'list', items: [
-    { label: '👑 管理员', desc: '拥有系统全部权限，可访问所有节点、管理用户、修改系统设置' },
-    { label: '👤 普通用户', desc: '根据权限配置访问指定节点，可进行文件操作' },
-    { label: '👁️ 访客', desc: '受限访问，通常只能查看，不能修改' }
+    { icon: 'crown', label: '管理员', desc: '拥有系统全部权限，可访问所有节点、管理用户、修改系统设置' },
+    { icon: 'user', label: '普通用户', desc: '根据权限配置访问指定节点，可进行文件操作' },
+    { icon: 'eye', label: '访客', desc: '受限访问，通常只能查看，不能修改' }
 ]},
 
 { type: 'heading', content: '文件权限' },
 { type: 'list', items: [
-    { label: '👁️ 只读', desc: '只能浏览和下载文件，不能上传、删除或修改' },
-    { label: '✏️ 读写', desc: '可以浏览、下载、上传文件，可以创建文件夹' },
-    { label: '🔓 完全控制', desc: '拥有所有文件操作权限，包括删除、重命名、移动等' }
+    { icon: 'eye', label: '只读', desc: '只能浏览和下载文件，不能上传、删除或修改' },
+    { icon: 'pencil', label: '读写', desc: '可以浏览、下载、上传文件，可以创建文件夹' },
+    { icon: 'lock-open', label: '完全控制', desc: '拥有所有文件操作权限，包括删除、重命名、移动等' }
 ]},
 
 { type: 'heading', content: '节点权限' },
 { type: 'list', items: [
-    { label: '✓ 所有节点', desc: '用户可访问系统中的所有节点' },
-    { label: '📁 按分组', desc: '用户只能访问指定分组内的节点' },
-    { label: '🎯 自定义', desc: '手动指定用户可访问的具体节点列表' }
+    { icon: 'check', label: '所有节点', desc: '用户可访问系统中的所有节点' },
+    { icon: 'folder', label: '按分组', desc: '用户只能访问指定分组内的节点' },
+    { icon: 'target', label: '自定义', desc: '手动指定用户可访问的具体节点列表' }
 ]},
 
                 { type: 'heading', content: '节点分组' },
@@ -216,7 +216,7 @@ space: {
             ]
         },
 
-        // ========== 加密管理 ==========
+        // 加密管理
         encryption: {
     title: '加密管理',
     blocks: [
@@ -241,17 +241,17 @@ space: {
         { type: 'list', items: [
             { label: '系统保护', desc: '系统盘（C:、D:）自动排除，不可进行加密操作' },
             { label: '未加密', desc: '磁盘未启用加密保护，可点击"启用加密"' },
-            { label: '✅ 已加密', desc: '磁盘已加密且已解锁，可正常读写' },
-            { label: '🔒 已锁定', desc: '磁盘已加密且已锁定，需输入密码解锁后才能访问' }
+            { icon: 'ok', label: '已加密', desc: '磁盘已加密且已解锁，可正常读写' },
+            { icon: 'lock', label: '已锁定', desc: '磁盘已加密且已锁定，需输入密码解锁后才能访问' }
         ]},
 
        { type: 'heading', content: '磁盘操作' },
 { type: 'list', items: [
-    { label: '🔐 启用加密', desc: '对未加密的磁盘进行加密，设置密码后磁盘数据将被保护' },
-    { label: '🔓 解锁', desc: '输入密码解锁磁盘，密码保存在内存中实时解密，重启后需重新解锁' },
-    { label: '🔒 锁定', desc: '清除内存中的密码，磁盘立即变为不可访问，文件管理中无法浏览' },
-    { label: '🧹 永久解密', desc: '彻底移除加密保护，磁盘恢复为普通状态，数据变为明文存储' },
-    { label: '🔑 改密码', desc: '修改加密密码，需要先输入旧密码验证身份' }
+    { icon: 'lock', label: '启用加密', desc: '对未加密的磁盘进行加密，设置密码后磁盘数据将被保护' },
+    { icon: 'lock-open', label: '解锁', desc: '输入密码解锁磁盘，密码保存在内存中实时解密，重启后需重新解锁' },
+    { icon: 'lock', label: '锁定', desc: '清除内存中的密码，磁盘立即变为不可访问，文件管理中无法浏览' },
+    { icon: 'lock-open', label: '永久解密', desc: '彻底移除加密保护，磁盘恢复为普通状态，数据变为明文存储' },
+    { icon: 'key', label: '改密码', desc: '修改加密密码，需要先输入旧密码验证身份' }
 ]},
 
 { type: 'heading', content: '锁定与解锁原理' },
@@ -271,7 +271,7 @@ space: {
     ]
 },
 
-        // ========== 纠删码配置 ==========
+        // 纠删码配置
 ec: {
     title: '纠删码配置',
     blocks: [
@@ -342,7 +342,7 @@ ec: {
     ]
 },
 
-        // ========== 文件管理 ==========
+        // 文件管理
         files: {
             title: '文件管理',
             blocks: [
@@ -364,7 +364,7 @@ ec: {
             ]
         },
 
-        // ========== 系统监控 ==========
+        // 系统监控
         monitor: {
             title: '系统监控',
             blocks: [
@@ -389,7 +389,7 @@ ec: {
             ]
         },
 
-        // ========== 系统设置 ==========
+        // 系统设置
         settings: {
             title: '系统设置',
             blocks: [
@@ -417,7 +417,7 @@ ec: {
             ]
         },
 
-        // ========== 常见问题 ==========
+        // 常见问题
         faq: {
             title: '常见问题',
             blocks: [

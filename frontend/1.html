@@ -8,44 +8,13 @@
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
 
+  <link rel="stylesheet" href="ui.css">
+
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    /* 开始菜单 */
-.start-menu {
-  position: fixed;
-  bottom: 60px;
-  left: 20px;
-  width: 400px;
-  background: rgba(30, 30, 30, 0.98);
-  backdrop-filter: blur(20px);
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-  color: white;
-  overflow: hidden;
-  z-index: 1500;
-  animation: slideUp 0.2s ease-out;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.start-menu-header {
-  padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
 
 .start-menu-section {
   padding: 12px;
@@ -58,20 +27,6 @@
   color: rgba(255,255,255,0.6);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-}
-
-.start-menu-item {
-  padding: 12px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  transition: all 0.15s;
-}
-
-.start-menu-item:hover {
-  background: rgba(255,255,255,0.1);
 }
 
 .start-menu-item-disabled {
@@ -124,25 +79,6 @@
 .desktop-with-navbar {
   padding-top: 45px;
 }
-    .desktop {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      position: relative;
-      user-select: none;
-    }
-
-    .desktop-icon {
-      width: 90px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      padding: 8px;
-    }
-
-    .desktop-icon:hover {
-      transform: translateY(-2px);
-      background: rgba(255,255,255,0.1);
-      border-radius: 8px;
-    }
 
     .desktop-icon.dragging {
       opacity: 0.5;
@@ -171,164 +107,6 @@
     .icon-grid.edit-mode .desktop-icon:active {
       cursor: grabbing;
     }
-
-    .window {
-      position: absolute;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      overflow: hidden;
-      min-width: 400px;
-      min-height: 300px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .window.maximized {
-      top: 0 !important;
-      left: 0 !important;
-      width: 100% !important;
-      height: calc(100vh - 50px) !important;
-      border-radius: 0;
-    }
-
-    .window-header {
-      background: linear-gradient(180deg, #f7f7f7 0%, #e8e8e8 100%);
-      padding: 12px 16px;
-      cursor: move;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #ddd;
-    }
-
-    .window-controls button {
-  width: 46px;
-  height: 32px;
-  border-radius: 0;
-  border: none;
-  margin-left: 0;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
-  font-size: 16px;
-  font-weight: normal;
-}
-
-.window-controls .minimize {
-  background: transparent;
-  color: #000;
-}
-.window-controls .minimize:hover {
-  background: #e5e5e5;
-}
-
-.window-controls .maximize {
-  background: transparent;
-  color: #000;
-}
-.window-controls .maximize:hover {
-  background: #e5e5e5;
-}
-
-.window-controls .close {
-  background: transparent;
-  color: #000;
-}
-.window-controls .close:hover {
-  background: #e81123;
-  color: white;
-}
-    .window-content {
-      flex: 1;
-      overflow: auto;
-    }
-
-    .taskbar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 50px;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      padding: 0 20px;
-      z-index: 1000;
-    }
-
-    .taskbar-item {
-      height: 40px;
-      padding: 0 16px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 8px;
-      margin-right: 8px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      color: white;
-    }
-
-    .taskbar-item:hover {
-      background: rgba(255,255,255,0.2);
-    }
-
-    .taskbar-item.active {
-      background: rgba(255,255,255,0.3);
-    }
-
-    .loading {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255,255,255,.3);
-      border-radius: 50%;
-      border-top-color: #3b82f6;
-      animation: spin 1s ease-in-out infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .window {
-      animation: fadeIn 0.2s ease-out;
-    }
-
-    .icon-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, 90px);
-      gap: 20px;
-      padding: 20px;
-    }
-
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: #f1f1f1;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: #888;
-      border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: #555;
-    }
-
 
     /* 手机端适配 */
 @media (max-width: 768px) {
@@ -463,8 +241,7 @@
   }
 }
 
-
-  </style>
+</style>
 </head>
 <body>
 
@@ -472,7 +249,7 @@
     <div class="top-navbar" v-if="showNavbar">
     <div class="flex items-center gap-2">
       <button @click="returnToMainCenter" class="navbar-button">
-        <span>🏠</span>
+        <span><ui-icon name="home"></ui-icon></span>
         <span>返回主控中心</span>
       </button>
 
@@ -486,12 +263,12 @@
 
     <div class="ml-auto flex items-center gap-3">
       <button @click="openNodeManagement" class="navbar-button">
-        <span>🔄</span>
+        <span><ui-icon name="refresh"></ui-icon></span>
         <span>切换节点</span>
       </button>
 
       <button @click="refreshCurrentNode" class="navbar-button">
-        <span>🔃</span>
+        <span><ui-icon name="refresh"></ui-icon></span>
         <span>刷新</span>
       </button>
     </div>
@@ -515,8 +292,8 @@
        @mouseup="cancelLongPress"
        @mouseleave="cancelLongPress"
        @dblclick.stop="handleIconDblClick(icon)">
-    <div class="w-16 h-16 mx-auto mb-2 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-4xl">
-      {{ icon.emoji }}
+    <div class="w-16 h-16 mx-auto mb-2 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-4xl text-white">
+      <ui-icon :name="icon.icon || icon.emoji"></ui-icon>
     </div>
     <div class="text-white text-xs font-semibold drop-shadow-lg">{{ icon.label }}</div>
   </div>
@@ -540,7 +317,7 @@
 
         <div class="window-header" @mousedown="startDrag($event, window)">
           <div class="flex items-center gap-2">
-            <span class="text-2xl">{{ window.icon }}</span>
+            <span class="text-2xl"><ui-icon :name="window.icon"></ui-icon></span>
             <span class="font-semibold text-sm">{{ window.title }}</span>
           </div>
           <div class="window-controls flex">
@@ -560,19 +337,19 @@
 
           <!-- 节点管理窗口 -->
           <div v-if="window.type === 'nodes'" class="h-full flex flex-col">
-            <div class="px-6 py-4 border-b bg-gradient-to-r from-blue-50 to-purple-50">
+            <div class="panel-header">
               <div class="flex justify-between items-center">
                 <div>
-                  <h3 class="text-xl font-bold flex items-center gap-2">
-                    <span class="text-3xl">🖥️</span>
+                  <h3 class="panel-title">
+                    <span class="panel-icon"><ui-icon name="server"></ui-icon></span>
                     节点管理
                   </h3>
-                  <p class="text-sm text-gray-600 mt-1">管理和监控所有 NAS 节点</p>
+                  <p class="panel-subtitle">管理和监控所有 NAS 节点</p>
                 </div>
                 <button @click="refreshNodes(window)"
-                        class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 transition flex items-center gap-2">
+                        class="btn btn-secondary">
                   <span v-if="window.loading" class="loading"></span>
-                  <span v-else>🔄</span>
+                  <span v-else><ui-icon name="refresh"></ui-icon></span>
                   刷新
                 </button>
               </div>
@@ -585,7 +362,7 @@
                     <div class="text-xs text-gray-600 mb-1">总节点</div>
                     <div class="text-2xl font-bold text-blue-600">{{ window.stats.total }}</div>
                   </div>
-                  <div class="text-4xl">🖥️</div>
+                  <div class="text-4xl"><ui-icon name="server"></ui-icon></div>
                 </div>
               </div>
               <div class="bg-white rounded-lg shadow p-4 border">
@@ -594,7 +371,7 @@
                     <div class="text-xs text-gray-600 mb-1">在线</div>
                     <div class="text-2xl font-bold text-green-600">{{ window.stats.online }}</div>
                   </div>
-                  <div class="text-4xl">✅</div>
+                  <div class="text-4xl"><ui-icon name="ok"></ui-icon></div>
                 </div>
               </div>
               <div class="bg-white rounded-lg shadow p-4 border">
@@ -603,7 +380,7 @@
                     <div class="text-xs text-gray-600 mb-1">离线</div>
                     <div class="text-2xl font-bold text-red-600">{{ window.stats.offline }}</div>
                   </div>
-                  <div class="text-4xl">❌</div>
+                  <div class="text-4xl"><ui-icon name="error"></ui-icon></div>
                 </div>
               </div>
               <div class="bg-white rounded-lg shadow p-4 border">
@@ -612,13 +389,13 @@
                     <div class="text-xs text-gray-600 mb-1">警告</div>
                     <div class="text-2xl font-bold text-yellow-600">{{ window.stats.warning }}</div>
                   </div>
-                  <div class="text-4xl">⚠️</div>
+                  <div class="text-4xl"><ui-icon name="warn"></ui-icon></div>
                 </div>
               </div>
             </div>
 
             <div class="p-6 bg-gray-50">
-  <div class="bg-white rounded-lg shadow border overflow-x-auto">
+  <div class="bg-white rounded-lg border shadow-sm overflow-x-auto">
                 <table class="w-full">
                   <thead class="bg-gray-50 border-b">
                     <tr>
@@ -669,24 +446,22 @@
                       <td class="p-4">
                         <div class="flex gap-2">
                            <button @click="renameNode(window, node)"
-            class="px-3 py-1 bg-purple-500 hover:bg-purple-600 text-white rounded text-xs">
-      ✏️ 改名
+            class="btn btn-secondary btn-xs">
+      <ui-icon name="pencil"></ui-icon> 改名
     </button>
                           <button @click="viewNodeDisks(window, node)"
                                   :disabled="node.status === 'offline'"
-                                  :class="node.status === 'offline' ? 'opacity-50 cursor-not-allowed bg-gray-400' : 'bg-blue-500 hover:bg-blue-600'"
-                                  class="px-3 py-1 text-white rounded text-xs">
-                            💾 磁盘
+                                  class="btn btn-secondary btn-xs">
+                            <ui-icon name="hard-drive"></ui-icon> 磁盘
                           </button>
                           <button @click="accessNode(node)"
                                   :disabled="node.status === 'offline'"
-                                  :class="node.status === 'offline' ? 'opacity-50 cursor-not-allowed bg-gray-400' : 'bg-green-500 hover:bg-green-600'"
-                                  class="px-3 py-1 text-white rounded text-xs">
-                            🔗 访问
+                                  class="btn btn-primary btn-xs">
+                            <ui-icon name="link"></ui-icon> 访问
                           </button>
                           <button @click="deleteNode(window, node)"
-            class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-xs">
-      🗑️ 删除
+            class="btn btn-danger-outline btn-xs">
+      <ui-icon name="trash"></ui-icon> 删除
     </button>
                         </div>
                       </td>
@@ -697,72 +472,45 @@
             </div>
 
             <!-- 磁盘信息弹窗 -->
-            <!-- 磁盘信息弹窗 - 科技风格 -->
 <div v-if="window.selectedNodeDisks"
      @click="window.selectedNodeDisks = null"
-     class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
-  <div @click.stop class="bg-gray-900 border border-cyan-500/30 rounded-lg shadow-2xl shadow-cyan-500/20 max-w-lg w-full mx-4 overflow-hidden">
-    <!-- 标题栏 -->
-    <div class="px-5 py-3 border-b border-cyan-500/30 flex items-center justify-between bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></span>
-        <h3 class="font-mono font-semibold text-cyan-400">{{ window.selectedNodeDisks.name }}</h3>
-      </div>
-      <button @click="window.selectedNodeDisks = null"
-              class="text-gray-500 hover:text-cyan-400 transition-colors text-lg">✕</button>
+     class="fixed inset-0 dialog-mask flex items-center justify-center z-50">
+  <div @click.stop class="dialog max-w-lg w-full mx-4 overflow-hidden">
+    <div class="dialog-header">
+      <h3 class="dialog-title"><ui-icon name="hard-drive"></ui-icon> {{ window.selectedNodeDisks.name }}</h3>
+      <button @click="window.selectedNodeDisks = null" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
 
-    <!-- 内容区 -->
-    <div class="p-4 max-h-[55vh] overflow-y-auto">
-      <div v-if="window.selectedNodeDisks.loading" class="flex items-center justify-center py-10">
-        <div class="w-8 h-8 border-2 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin"></div>
-        <span class="ml-3 text-cyan-400/70 font-mono text-sm">LOADING...</span>
+    <div class="p-6 max-h-[55vh] overflow-y-auto">
+      <div v-if="window.selectedNodeDisks.loading" class="flex items-center justify-center py-10 text-gray-500">
+        <div class="loading"></div>
+        <span class="ml-3 text-sm">正在读取磁盘信息...</span>
       </div>
       <div v-else-if="window.selectedNodeDisks.error" class="text-center py-10">
-        <div class="text-red-400 font-mono mb-2">⚠ ERROR</div>
+        <div class="text-red-600 font-medium mb-2"><ui-icon name="exclamation"></ui-icon> 读取失败</div>
         <div class="text-gray-500 text-sm">{{ window.selectedNodeDisks.error }}</div>
       </div>
       <div v-else class="space-y-3">
-        <div v-for="(disk, index) in window.selectedNodeDisks.disks" :key="index"
-             class="border border-gray-700 rounded-lg p-3 bg-gray-800/50 hover:border-cyan-500/50 transition-all group">
-          <div class="flex items-center justify-between mb-2">
+        <div v-for="(disk, index) in window.selectedNodeDisks.disks" :key="index" class="stat-card">
+          <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="text-cyan-400">▸</span>
-              <span class="font-mono text-gray-200 text-sm">{{ disk.mount }}</span>
+              <span class="text-gray-500"><ui-icon name="hard-drive"></ui-icon></span>
+              <span class="font-medium text-gray-900 text-sm">{{ disk.mount }}</span>
             </div>
-            <span v-if="disk.ec_scheme"
-                  class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded text-xs font-mono">
+            <span v-if="disk.ec_scheme" class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">
               {{ disk.ec_scheme }}
             </span>
           </div>
-          <!-- 进度条 -->
-          <div class="relative w-full bg-gray-700/50 rounded h-1.5 mb-2 overflow-hidden">
-            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent"></div>
-            <div class="h-full rounded transition-all duration-500"
-                 :class="disk.usage_percent > 90 ? 'bg-gradient-to-r from-red-500 to-red-400 shadow-red-500/50' :
-                         disk.usage_percent > 70 ? 'bg-gradient-to-r from-yellow-500 to-yellow-400 shadow-yellow-500/50' :
-                         'bg-gradient-to-r from-cyan-500 to-blue-400 shadow-cyan-500/50'"
-                 :style="{ width: disk.usage_percent + '%', boxShadow: '0 0 10px currentColor' }">
-            </div>
+          <div class="meter">
+            <div class="meter-fill"
+                 :class="{ warning: disk.usage_percent > 70, danger: disk.usage_percent > 90 }"
+                 :style="{ width: disk.usage_percent + '%' }"></div>
           </div>
-          <!-- 数据 -->
-          <div class="flex justify-between font-mono text-xs">
-            <span class="text-gray-500">{{ disk.used_gb }}<span class="text-gray-600">/</span>{{ disk.total_gb }} GB</span>
-            <span :class="disk.usage_percent > 90 ? 'text-red-400' : disk.usage_percent > 70 ? 'text-yellow-400' : 'text-cyan-400'">
-              {{ disk.usage_percent.toFixed(1) }}%
-            </span>
+          <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>{{ disk.used_gb }} / {{ disk.total_gb }} GB</span>
+            <span>{{ disk.usage_percent.toFixed(1) }}%</span>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- 底部装饰 -->
-    <div class="px-4 py-2 border-t border-cyan-500/20 bg-gray-900/80 flex items-center justify-between">
-
-      <div class="flex gap-1">
-        <span class="w-1.5 h-1.5 bg-cyan-400 rounded-full"></span>
-        <span class="w-1.5 h-1.5 bg-cyan-400/60 rounded-full"></span>
-        <span class="w-1.5 h-1.5 bg-cyan-400/30 rounded-full"></span>
       </div>
     </div>
   </div>
@@ -771,17 +519,17 @@
 
 
           <div v-if="window.type === 'user-management'" class="h-full flex flex-col">
-            <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-gray-100">
+            <div class="panel-header">
               <div class="flex justify-between items-center">
                 <div>
-                  <h3 class="text-xl font-bold flex items-center gap-2">
-                    <span class="text-3xl">👥</span>
+                  <h3 class="panel-title">
+                    <span class="panel-icon"><ui-icon name="users"></ui-icon></span>
                     用户管理
                   </h3>
-                  <p class="text-sm text-gray-600 mt-1">创建、编辑和管理所有系统用户</p>
+                  <p class="panel-subtitle">创建、编辑和管理所有系统用户</p>
                 </div>
                 <button @click="createUser(window)"
-                        class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition flex items-center gap-2">
+                        class="btn btn-primary">
                   <span>+</span>
                   添加新用户
                 </button>
@@ -794,7 +542,7 @@
             </div>
 
             <div v-else class="flex-1 overflow-auto p-6 bg-gray-50">
-              <div class="bg-white rounded-lg shadow border">
+              <div class="bg-white rounded-lg border shadow-sm">
                 <table class="w-full">
                   <thead class="bg-gray-50 border-b">
                     <tr>
@@ -817,20 +565,20 @@
                       <td class="p-4 text-sm">{{ user.email || 'N/A' }}</td>
 
                       <td class="p-4">
-                        <span v-if="user.role === 'admin'" class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">
-                          👑 管理员
+                        <span v-if="user.role === 'admin'" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                          <ui-icon name="crown"></ui-icon> 管理员
                         </span>
                         <span v-else class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                          👤 普通用户
+                          <ui-icon name="user"></ui-icon> 普通用户
                         </span>
                       </td>
 
                       <td class="p-4">
                         <span v-if="user.status === 'active'" class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-                          ✓ 活跃
+                          <ui-icon name="check"></ui-icon> 活跃
                         </span>
                         <span v-else class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
-                          ✗ 已禁用
+                          <ui-icon name="x"></ui-icon> 已禁用
                         </span>
                       </td>
 
@@ -838,15 +586,13 @@
                         <div class="flex gap-2">
                           <button @click="updateUser(window, user)"
                                   :disabled="user.username === 'admin'"
-                                  :class="user.username === 'admin' ? 'opacity-50 cursor-not-allowed bg-gray-400' : 'bg-green-500 hover:bg-green-600'"
-                                  class="px-3 py-1 text-white rounded text-xs">
-                            ✏️ 编辑
+                                  class="btn btn-secondary btn-xs">
+                            <ui-icon name="pencil"></ui-icon> 编辑
                           </button>
                           <button @click="deleteUser(window, user)"
                                   :disabled="user.username === 'admin'"
-                                  :class="user.username === 'admin' ? 'opacity-50 cursor-not-allowed bg-gray-400' : 'bg-red-500 hover:bg-red-600'"
-                                  class="px-3 py-1 text-white rounded text-xs">
-                            🗑️ 删除
+                                  class="btn btn-danger-outline btn-xs">
+                            <ui-icon name="trash"></ui-icon> 删除
                           </button>
                         </div>
                       </td>
@@ -859,12 +605,12 @@
 
          <!-- 空间分配窗口 -->
 <div v-if="window.type === 'space-allocation'" class="h-full flex flex-col">
-  <div class="px-6 py-4 border-b bg-gradient-to-r from-purple-50 to-pink-50">
-    <h3 class="text-xl font-bold flex items-center gap-2">
-      <span class="text-3xl">📦</span>
+  <div class="panel-header">
+    <h3 class="panel-title">
+      <span class="panel-icon"><ui-icon name="cube"></ui-icon></span>
       空间分配管理
     </h3>
-    <p class="text-sm text-gray-600 mt-1">管理跨节点分配与节点存储池</p>
+    <p class="panel-subtitle">管理跨节点分配与节点存储池</p>
   </div>
 
   <!-- 标签页切换 -->
@@ -872,26 +618,26 @@
     <button @click="window.spaceTab = 'cross-node'"
       :class="window.spaceTab === 'cross-node' ? 'border-b-2 border-blue-500 text-blue-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
       class="px-4 py-2 -mb-px">
-      🌐 跨节点存储池
+      <ui-icon name="globe"></ui-icon> 跨节点存储池
     </button>
     <button @click="window.spaceTab = 'node-pool'"
       :class="window.spaceTab === 'node-pool' ? 'border-b-2 border-blue-500 text-blue-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
       class="px-4 py-2 -mb-px">
-      💾 节点存储池
+      <ui-icon name="hard-drive"></ui-icon> 节点存储池
     </button>
   </div>
 
   <div class="flex-1 overflow-auto p-6 bg-gray-50">
 
-    <!-- ========== 跨节点分配 ========== -->
+    <!-- 跨节点分配 -->
     <div v-if="window.spaceTab === 'cross-node'" class="flex gap-6 h-full">
 
       <!-- 左侧：跨节点池列表 -->
-      <div class="w-80 bg-white rounded-lg shadow border p-4 flex-shrink-0 flex flex-col">
+      <div class="w-80 bg-white rounded-lg border shadow-sm p-4 flex-shrink-0 flex flex-col">
         <div class="flex justify-between items-center mb-4">
-          <h4 class="font-bold text-lg">🌐 跨节点存储池</h4>
+          <h4 class="font-bold text-lg"><ui-icon name="globe"></ui-icon> 跨节点存储池</h4>
           <button @click="openCreatePoolDialog(window)"
-                  class="px-3 py-1.5 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
+                  class="btn btn-primary btn-sm">
             + 新建
           </button>
         </div>
@@ -917,7 +663,7 @@
           </div>
 
           <div v-if="!window.crossPools || window.crossPools.length === 0" class="text-center text-gray-500 py-8">
-            <div class="text-4xl mb-2">📦</div>
+            <div class="text-4xl mb-2"><ui-icon name="cube"></ui-icon></div>
             <p class="text-sm">还没有跨节点存储池</p>
             <p class="text-xs mt-1">点击"新建"创建一个</p>
           </div>
@@ -926,9 +672,9 @@
 
       <!-- 右侧：池详情 -->
       <div class="flex-1 min-w-0">
-        <div v-if="!window.selectedCrossPool" class="h-full flex items-center justify-center bg-white rounded-lg shadow border">
+        <div v-if="!window.selectedCrossPool" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm">
           <div class="text-center text-gray-400">
-            <div class="text-6xl mb-4">👈</div>
+            <div class="text-6xl mb-4"><ui-icon name="cursor-click"></ui-icon></div>
             <p>请选择一个存储池查看详情</p>
             <p class="text-sm mt-2">或点击"新建"创建跨节点存储池</p>
           </div>
@@ -936,7 +682,7 @@
 
         <div v-else class="space-y-4">
           <!-- 池信息卡片 -->
-          <div class="bg-white rounded-lg shadow border p-6">
+          <div class="bg-white rounded-lg border shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h4 class="text-xl font-bold">{{ window.selectedCrossPool.display_name || window.selectedCrossPool.name }}</h4>
@@ -945,43 +691,43 @@
               <div class="flex gap-2">
   <button @click="rebuildCrossPoolIndex(window)"
           :disabled="window.rebuildingIndex"
-          class="px-3 py-1.5 bg-green-500 text-white rounded text-sm hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed">
-    {{ window.rebuildingIndex ? '🔄 重建中...' : '🔄 重建索引' }}
+          class="btn btn-secondary btn-sm">
+    <ui-icon name="refresh"></ui-icon> {{ window.rebuildingIndex ? '重建中...' : '重建索引' }}
   </button>
   <button @click="openEditPoolDialog(window, window.selectedCrossPool)"
-          class="px-3 py-1.5 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
-    ✏️ 编辑
+          class="btn btn-secondary btn-sm">
+    <ui-icon name="pencil"></ui-icon> 编辑
   </button>
   <button @click="deleteCrossPool(window, window.selectedCrossPool)"
-          class="px-3 py-1.5 bg-red-500 text-white rounded text-sm hover:bg-red-600">
-    🗑️ 删除
+          class="btn btn-danger-outline btn-sm">
+    <ui-icon name="trash"></ui-icon> 删除
   </button>
 </div>
             </div>
 
  <!-- 统计信息 -->
 <div class="grid grid-cols-5 gap-4">
-  <div class="bg-blue-50 p-4 rounded-lg text-center">
-    <div class="text-2xl font-bold text-blue-600">{{ (window.selectedCrossPool.disks || []).length }}</div>
+  <div class="bg-gray-50 p-4 rounded-lg text-center">
+    <div class="text-2xl font-bold text-gray-900">{{ (window.selectedCrossPool.disks || []).length }}</div>
     <div class="text-xs text-gray-600">磁盘数量</div>
   </div>
-  <div class="bg-green-50 p-4 rounded-lg text-center">
-    <div class="text-2xl font-bold text-green-600">{{ window.selectedCrossPool.stats?.file_count || 0 }}</div>
+  <div class="bg-gray-50 p-4 rounded-lg text-center">
+    <div class="text-2xl font-bold text-gray-900">{{ window.selectedCrossPool.stats?.file_count || 0 }}</div>
     <div class="text-xs text-gray-600">文件数量</div>
   </div>
-  <div class="bg-purple-50 p-4 rounded-lg text-center">
-    <div class="text-2xl font-bold text-purple-600">{{ ((window.selectedCrossPool.stats?.total_size || 0) / 1073741824).toFixed(2) }}</div>
+  <div class="bg-gray-50 p-4 rounded-lg text-center">
+    <div class="text-2xl font-bold text-gray-900">{{ ((window.selectedCrossPool.stats?.total_size || 0) / 1073741824).toFixed(2) }}</div>
     <div class="text-xs text-gray-600">已用空间 (GB)</div>
   </div>
-  <div class="bg-yellow-50 p-4 rounded-lg text-center">
-    <div class="text-2xl font-bold text-yellow-600">{{ (window.selectedCrossPool.disks || []).reduce((sum, d) => sum + (d.total || 0), 0).toFixed(2) }}</div>
+  <div class="bg-gray-50 p-4 rounded-lg text-center">
+    <div class="text-2xl font-bold text-gray-900">{{ (window.selectedCrossPool.disks || []).reduce((sum, d) => sum + (d.total || 0), 0).toFixed(2) }}</div>
     <div class="text-xs text-gray-600">总容量 (GB)</div>
   </div>
   <div class="p-4 rounded-lg text-center"
        :class="window.selectedCrossPool.health?.status === 'healthy' ? 'bg-green-50' : (window.selectedCrossPool.health?.status === 'degraded' ? 'bg-yellow-50' : 'bg-red-50')">
     <div class="text-2xl font-bold"
          :class="window.selectedCrossPool.health?.status === 'healthy' ? 'text-green-600' : (window.selectedCrossPool.health?.status === 'degraded' ? 'text-yellow-600' : 'text-red-600')">
-      {{ window.selectedCrossPool.health?.status === 'healthy' ? '✓' : (window.selectedCrossPool.health?.status === 'degraded' ? '⚠️' : '✗') }}
+      <ui-icon :name="window.selectedCrossPool.health?.status === 'healthy' ? 'check' : (window.selectedCrossPool.health?.status === 'degraded' ? 'warn' : 'x')"></ui-icon>
     </div>
     <div class="text-xs text-gray-600">{{ window.selectedCrossPool.health?.online || 0 }}/{{ window.selectedCrossPool.health?.total || 0 }} 在线</div>
   </div>
@@ -991,7 +737,7 @@
 <div v-if="window.selectedCrossPool.health?.status === 'degraded'"
      class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-r">
   <div class="flex items-center gap-2">
-    <span class="text-xl">⚠️</span>
+    <span class="text-xl"><ui-icon name="warn"></ui-icon></span>
     <div class="text-sm text-yellow-700">
       <strong>存储池处于降级状态</strong> - {{ window.selectedCrossPool.health?.offline }} 个磁盘离线，部分文件可能无法访问
     </div>
@@ -1000,7 +746,7 @@
 <div v-if="window.selectedCrossPool.health?.status === 'offline'"
      class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r">
   <div class="flex items-center gap-2">
-    <span class="text-xl">❌</span>
+    <span class="text-xl"><ui-icon name="error"></ui-icon></span>
     <div class="text-sm text-red-700">
       <strong>存储池离线</strong> - 所有磁盘都不可用
     </div>
@@ -1014,10 +760,10 @@
        'hover:bg-gray-50': disk.diskStatus === 'online',
        'bg-yellow-50 border-yellow-300': disk.diskStatus === 'missing',
        'bg-red-50 border-red-300': disk.diskStatus === 'offline',
-       'bg-orange-50 border-orange-400': disk.diskStatus === 'replaced'
+       'bg-yellow-50 border-yellow-400': disk.diskStatus === 'replaced'
      }">
   <div class="flex items-center gap-3">
-    <span class="text-2xl">{{ disk.diskStatus === 'online' ? '🖥️' : (disk.diskStatus === 'replaced' ? '🔄' : (disk.diskStatus === 'missing' ? '⚠️' : '❌')) }}</span>
+    <span class="text-2xl"><ui-icon :name="disk.diskStatus === 'online' ? 'server' : (disk.diskStatus === 'replaced' ? 'refresh' : (disk.diskStatus === 'missing' ? 'warn' : 'error'))"></ui-icon></span>
     <div>
       <div class="font-semibold flex items-center gap-2">
         {{ disk.nodeName }}
@@ -1026,13 +772,13 @@
               :class="{
                 'bg-yellow-200 text-yellow-800': disk.diskStatus === 'missing',
                 'bg-red-200 text-red-800': disk.diskStatus === 'offline',
-                'bg-orange-200 text-orange-800': disk.diskStatus === 'replaced'
+                'bg-yellow-200 text-yellow-800': disk.diskStatus === 'replaced'
               }">
           {{ disk.diskStatus === 'missing' ? '磁盘丢失' : (disk.diskStatus === 'replaced' ? '磁盘已替换' : '节点离线') }}
         </span>
       </div>
       <div class="text-xs text-gray-500">{{ disk.nodeIp }} · {{ disk.disk }}</div>
-      <div v-if="disk.warning" class="text-xs text-orange-600">{{ disk.warning }}</div>
+      <div v-if="disk.warning" class="text-xs text-yellow-700">{{ disk.warning }}</div>
     </div>
   </div>
   <div class="text-right">
@@ -1048,16 +794,16 @@
 
 
           <!-- 逻辑卷管理 -->
-          <div class="bg-white rounded-lg shadow border p-6">
+          <div class="bg-white rounded-lg border shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
-              <h4 class="font-bold text-lg">📂 逻辑卷</h4>
-              <button @click="openCreateCrossVolumeDialog(window)" class="px-3 py-1.5 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm">➕ 新建</button>
+              <h4 class="font-bold text-lg"><ui-icon name="folder-open"></ui-icon> 逻辑卷</h4>
+              <button @click="openCreateCrossVolumeDialog(window)" class="btn btn-primary btn-sm"><ui-icon name="plus"></ui-icon> 新建</button>
             </div>
 
             <div v-if="window.crossPoolVolumes?.length" class="grid grid-cols-2 gap-4">
               <div v-for="vol in window.crossPoolVolumes" :key="vol.name" class="border rounded-lg p-4 hover:shadow-md transition-shadow">
   <div class="flex items-center gap-2 mb-2">
-    <span class="text-2xl">{{ vol.icon || '📁' }}</span>
+    <span class="text-2xl"><ui-icon :name="vol.icon || 'folder'"></ui-icon></span>
     <div class="flex-1 min-w-0">
       <div class="font-semibold truncate">{{ vol.display_name || vol.name }}</div>
       <div class="text-xs text-gray-500">{{ vol.name }}</div>
@@ -1067,11 +813,11 @@
     文件数: {{ vol.file_count || 0 }} · 大小: {{ ((vol.total_size || 0) / 1073741824).toFixed(2) }} GB
   </div>
   <div class="text-xs text-blue-600 mb-3">
-    📋 {{ getStrategyName(vol.strategy || 'largest_free') }}
+    <ui-icon name="clipboard"></ui-icon> {{ getStrategyName(vol.strategy || 'largest_free') }}
   </div>
   <div class="flex gap-2">
-    <button @click="openEditCrossVolumeDialog(window, vol)" class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200">编辑</button>
-    <button @click="deleteCrossVolume(window, vol.name)" class="px-2 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200">删除</button>
+    <button @click="openEditCrossVolumeDialog(window, vol)" class="btn btn-secondary btn-xs">编辑</button>
+    <button @click="deleteCrossVolume(window, vol.name)" class="btn btn-danger-outline btn-xs">删除</button>
   </div>
 </div>
             </div>
@@ -1079,40 +825,40 @@
           </div>
 
       <!-- 跨节点逻辑卷对话框 -->
-      <div v-if="window.showCrossVolumeDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg shadow-xl w-96 p-6">
-          <h3 class="text-lg font-bold mb-4">{{ window.crossVolumeEditMode ? '编辑' : '新建' }}逻辑卷</h3>
+      <div v-if="window.showCrossVolumeDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+        <div class="dialog w-96 p-6">
+          <h3 class="dialog-title mb-4">{{ window.crossVolumeEditMode ? '编辑' : '新建' }}逻辑卷</h3>
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-medium mb-1">名称</label>
               <input v-model="window.crossVolumeForm.name" :disabled="window.crossVolumeEditMode"
-                     class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                     class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                      :class="window.crossVolumeEditMode ? 'bg-gray-100' : ''"
                      placeholder="volume_name">
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">显示名称</label>
               <input v-model="window.crossVolumeForm.display_name"
-                     class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                     class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                      placeholder="我的逻辑卷">
             </div>
             <div>
   <label class="block text-sm font-medium mb-1">图标</label>
   <div class="flex flex-wrap gap-2">
-    <button v-for="icon in ['📁', '🎬', '📄', '🎵', '🖼️', '🎮', '💼', '📦', '🔧', '📚', '📂', '🗂️', '📷', '💾', '📀', '💿', '🖥️', '☁️', '📝', '🔒']"
+    <button v-for="icon in ['folder', 'folder-open', 'collection', 'archive', 'document', 'pencil-alt', 'film', 'music', 'photograph', 'camera', 'puzzle', 'briefcase', 'book-open', 'cube', 'wrench', 'hard-drive', 'disc', 'server', 'cloud', 'lock']"
             type="button"
             :key="icon"
             @click="window.crossVolumeForm.icon = icon"
-            :class="window.crossVolumeForm.icon === icon ? 'bg-purple-500 text-white' : 'bg-gray-100 hover:bg-gray-200'"
+            :class="window.crossVolumeForm.icon === icon ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200'"
             class="w-10 h-10 rounded-lg text-xl flex items-center justify-center transition">
-      {{ icon }}
+      <ui-icon :name="icon"></ui-icon>
     </button>
   </div>
 </div>
             <div>
               <label class="block text-sm font-medium mb-1">分配策略</label>
               <select v-model="window.crossVolumeForm.strategy"
-                      class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-purple-500">
+                      class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="largest_free">最大剩余空间优先（推荐大文件）</option>
           <option value="round_robin">轮询分配（均衡写入）</option>
           <option value="balanced">按剩余比例加权</option>
@@ -1123,10 +869,10 @@
   <label class="block text-sm font-medium mb-1">容量上限（可选）</label>
   <div class="flex gap-2">
     <input type="number" v-model.number="window.crossVolumeForm.quota"
-           class="flex-1 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+           class="flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
            placeholder="0 表示不限制" min="0">
     <select v-model="window.crossVolumeForm.quotaUnit"
-            class="w-20 px-2 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-purple-500">
+            class="w-20 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
       <option value="GB">GB</option>
       <option value="TB">TB</option>
     </select>
@@ -1135,8 +881,8 @@
 </div>
           </div>
           <div class="flex justify-end gap-2 mt-6">
-            <button @click="window.showCrossVolumeDialog = false" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">取消</button>
-            <button @click="saveCrossVolume(window)" class="px-4 py-2 bg-purple-500 text-white rounded hover:bg-purple-600">保存</button>
+            <button @click="window.showCrossVolumeDialog = false" class="btn btn-secondary">取消</button>
+            <button @click="saveCrossVolume(window)" class="btn btn-primary">保存</button>
           </div>
         </div>
       </div>
@@ -1145,12 +891,12 @@
 
       <!-- 创建/编辑跨节点池对话框 -->
       <div v-if="window.showCreatePoolDialog"
-           class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+           class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
            @click.self="window.showCreatePoolDialog = false">
-        <div class="bg-white rounded-lg shadow-xl w-[900px] max-h-[85vh] flex flex-col">
-          <div class="flex justify-between items-center p-6 border-b">
-            <h3 class="text-xl font-bold">{{ window.poolEditMode ? '✏️ 编辑跨节点池' : '➕ 创建跨节点池' }}</h3>
-            <button @click="window.showCreatePoolDialog = false" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+        <div class="dialog w-[900px] max-h-[85vh] flex flex-col">
+          <div class="dialog-header">
+            <h3 class="dialog-title"><ui-icon :name="window.poolEditMode ? 'pencil' : 'plus'"></ui-icon> {{ window.poolEditMode ? '编辑跨节点池' : '创建跨节点池' }}</h3>
+            <button @click="window.showCreatePoolDialog = false" class="dialog-close"><ui-icon name="x"></ui-icon></button>
           </div>
 
           <div class="flex-1 overflow-auto p-6">
@@ -1170,7 +916,6 @@
                        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
               </div>
             </div>
-
 
 
             <!-- 选择磁盘 -->
@@ -1205,7 +950,7 @@
                     </div>
                     <div v-else class="space-y-2">
                       <div v-if="window.nodeDisksError" class="p-3 bg-red-50 border border-red-300 rounded text-sm text-red-700">
-                        ⚠️ {{ window.nodeDisksError }}
+                        <ui-icon name="warn"></ui-icon> {{ window.nodeDisksError }}
                       </div>
                       <label v-for="disk in (window.nodeDisks || [])" :key="disk.mount"
                              class="flex items-center gap-3 p-2 border rounded cursor-pointer hover:bg-gray-50"
@@ -1214,7 +959,7 @@
                                :checked="isDiskSelected(window, window.selectedNodeForDisk?.id, disk.mount)"
                                @change="toggleDiskSelection(window, window.selectedNodeForDisk, disk)"
                                class="w-4 h-4 accent-blue-500">
-                        <span class="text-lg">💾</span>
+                        <span class="text-lg"><ui-icon name="hard-drive"></ui-icon></span>
                         <div class="flex-1">
                           <div class="font-semibold text-sm">{{ disk.mount }}</div>
                           <div class="text-xs text-gray-500">{{ disk.free_gb || disk.free }} GB 可用 / {{ disk.total_gb || disk.total }} GB</div>
@@ -1240,7 +985,7 @@
                 <div class="flex flex-wrap gap-2">
                   <div v-for="(disk, idx) in (window.poolForm.disks || [])" :key="idx"
                        class="flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-800 rounded-full text-sm">
-                    <span>🖥️ {{ disk.nodeName }} : {{ disk.disk }}</span>
+                    <span><ui-icon name="server"></ui-icon> {{ disk.nodeName }} : {{ disk.disk }}</span>
                     <button @click="removeDiskFromSelection(window, idx)"
                             class="text-blue-600 hover:text-red-600 font-bold">×</button>
                   </div>
@@ -1249,12 +994,11 @@
             </div>
           </div>
 
-          <div class="flex justify-end gap-3 p-6 border-t">
-            <button @click="window.showCreatePoolDialog = false" class="px-4 py-2 border rounded-lg hover:bg-gray-100">取消</button>
+          <div class="dialog-footer">
+            <button @click="window.showCreatePoolDialog = false" class="btn btn-secondary">取消</button>
             <button @click="saveCrossPool(window)"
                     :disabled="!window.poolForm.name || !window.poolForm.disks?.length"
-                    :class="!window.poolForm.name || !window.poolForm.disks?.length ? 'bg-gray-300 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'"
-                    class="px-4 py-2 text-white rounded-lg">
+                    class="btn btn-primary">
               {{ window.poolEditMode ? '保存修改' : '创建' }}
             </button>
           </div>
@@ -1262,10 +1006,10 @@
       </div>
     </div>
 
-    <!-- ========== 节点存储池 ========== -->
+    <!-- 节点存储池 -->
     <div v-else-if="window.spaceTab === 'node-pool'" class="flex gap-6 h-full">
       <!-- 左侧：节点列表 -->
-      <div class="w-72 bg-white rounded-lg shadow border p-4 flex-shrink-0">
+      <div class="w-72 bg-white rounded-lg border shadow-sm p-4 flex-shrink-0">
         <h4 class="font-bold text-lg mb-4">选择节点</h4>
         <div class="space-y-2 max-h-[500px] overflow-auto">
           <div v-for="node in (window.allNodes || [])" :key="node.id"
@@ -1273,7 +1017,7 @@
             :class="window.selectedPoolNode?.id === node.id ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:bg-gray-50'"
             class="p-3 border-2 rounded-lg cursor-pointer transition-all">
             <div class="flex items-center gap-2">
-              <span class="text-xl">🖥️</span>
+              <span class="text-xl"><ui-icon name="server"></ui-icon></span>
               <div class="flex-1 min-w-0">
                 <div class="font-semibold truncate">{{ node.name }}</div>
                 <div class="text-xs text-gray-500 truncate">{{ node.ip || node.address || '未知地址' }}</div>
@@ -1289,38 +1033,38 @@
 
       <!-- 右侧：存储池详情 -->
       <div class="flex-1 min-w-0">
-        <div v-if="!window.selectedPoolNode" class="h-full flex items-center justify-center bg-white rounded-lg shadow border">
+        <div v-if="!window.selectedPoolNode" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm">
           <div class="text-center text-gray-400">
-            <div class="text-6xl mb-4">👈</div>
+            <div class="text-6xl mb-4"><ui-icon name="cursor-click"></ui-icon></div>
             <p>请先选择一个节点查看其存储池</p>
           </div>
         </div>
 
-        <div v-else-if="window.poolLoading" class="h-full flex items-center justify-center bg-white rounded-lg shadow border">
+        <div v-else-if="window.poolLoading" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm">
           <div class="loading"></div>
           <span class="ml-2">加载中...</span>
         </div>
 
-        <div v-else-if="window.poolStatus?.error" class="h-full flex items-center justify-center bg-white rounded-lg shadow border">
+        <div v-else-if="window.poolStatus?.error" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm">
   <div class="text-center text-gray-500">
-    <div class="text-6xl mb-4">⚠️</div>
+    <div class="text-6xl mb-4"><ui-icon name="warn"></ui-icon></div>
     <p>{{ window.poolStatus.error }}</p>
     <div class="mt-4 flex gap-3 justify-center">
-      <button @click="refreshNodePool(window)" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">🔄 重试</button>
-      <button @click="createNodePool(window)" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">➕ 创建存储池</button>
+      <button @click="refreshNodePool(window)" class="btn btn-secondary"><ui-icon name="refresh"></ui-icon> 重试</button>
+      <button @click="createNodePool(window)" class="btn btn-primary"><ui-icon name="plus"></ui-icon> 创建存储池</button>
     </div>
   </div>
 </div>
 
         <div v-else class="space-y-6">
           <!-- 存储池总览 -->
-          <div class="bg-white rounded-lg shadow border p-6">
+          <div class="bg-white rounded-lg border shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
-              <h4 class="font-bold text-lg">💿 {{ window.selectedPoolNode.name }} - 存储池</h4>
+              <h4 class="font-bold text-lg"><ui-icon name="hard-drive"></ui-icon> {{ window.selectedPoolNode.name }} - 存储池</h4>
               <div class="flex gap-2">
-                <button @click="openAddDiskDialog(window)" class="px-3 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 text-sm">➕ 添加磁盘</button>
-                <button @click="rebalancePool(window, true)" class="px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm">⚖️ 重平衡</button>
-                <button @click="refreshNodePool(window)" class="px-3 py-1.5 bg-gray-200 rounded hover:bg-gray-300 text-sm">🔄</button>
+                <button @click="openAddDiskDialog(window)" class="btn btn-primary btn-sm"><ui-icon name="plus"></ui-icon> 添加磁盘</button>
+                <button @click="rebalancePool(window, true)" class="btn btn-secondary btn-sm"><ui-icon name="scale"></ui-icon> 重平衡</button>
+                <button @click="refreshNodePool(window)" class="btn btn-secondary btn-sm"><ui-icon name="refresh"></ui-icon></button>
               </div>
             </div>
 
@@ -1329,7 +1073,7 @@
               <div v-for="disk in window.poolStatus.disks" :key="disk.disk" class="border rounded-lg p-4">
                 <div class="flex items-center justify-between mb-2">
                   <div class="flex items-center gap-2">
-                    <span class="text-xl">💾</span>
+                    <span class="text-xl"><ui-icon name="hard-drive"></ui-icon></span>
                     <div>
                      <div class="font-semibold">{{ disk.disk }}</div>
                       <div class="text-xs text-gray-500">{{ disk.healthy ? '健康' : '异常' }}</div>
@@ -1354,23 +1098,23 @@
             </div>
             <div v-else class="text-center text-gray-500 py-6">
               <p>该节点暂无存储池磁盘</p>
-              <button @click="createNodePool(window)" class="mt-3 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
-                ➕ 创建存储池
+              <button @click="createNodePool(window)" class="btn btn-primary mt-3">
+                <ui-icon name="plus"></ui-icon> 创建存储池
               </button>
             </div>
           </div>
 
           <!-- 逻辑卷管理 -->
-          <div class="bg-white rounded-lg shadow border p-6">
+          <div class="bg-white rounded-lg border shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
-              <h4 class="font-bold text-lg">📂 逻辑卷</h4>
-              <button @click="openCreateVolumeDialog(window)" class="px-3 py-1.5 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm">➕ 新建</button>
+              <h4 class="font-bold text-lg"><ui-icon name="folder-open"></ui-icon> 逻辑卷</h4>
+              <button @click="openCreateVolumeDialog(window)" class="btn btn-primary btn-sm"><ui-icon name="plus"></ui-icon> 新建</button>
             </div>
 
             <div v-if="window.poolVolumes?.length" class="grid grid-cols-2 gap-4">
               <div v-for="vol in window.poolVolumes" :key="vol.name" class="border rounded-lg p-4 hover:shadow-md transition-shadow">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="text-2xl">{{ vol.icon || '📁' }}</span>
+                  <span class="text-2xl"><ui-icon :name="vol.icon || 'folder'"></ui-icon></span>
                   <div class="flex-1 min-w-0">
                     <div class="font-semibold truncate">{{ vol.display_name || vol.name }}</div>
                     <div class="text-xs text-gray-500">{{ vol.name }} · {{ vol.strategy || 'largest_free' }}</div>
@@ -1380,8 +1124,8 @@
                   文件数: {{ vol.file_count || 0 }} · 大小: {{ ((vol.total_size || 0) / 1073741824).toFixed(2) }} GB
                 </div>
                 <div class="flex gap-2">
-                  <button @click="openEditVolumeDialog(window, vol)" class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200">编辑</button>
-                  <button @click="deleteVolume(window, vol.name)" class="px-2 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200">删除</button>
+                  <button @click="openEditVolumeDialog(window, vol)" class="btn btn-secondary btn-xs">编辑</button>
+                  <button @click="deleteVolume(window, vol.name)" class="btn btn-danger-outline btn-xs">删除</button>
                 </div>
               </div>
             </div>
@@ -1391,9 +1135,9 @@
       </div>
 
       <!-- 添加磁盘对话框 -->
-      <div v-if="window.showAddDiskDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg shadow-xl w-96 p-6">
-          <h3 class="text-lg font-bold mb-4">添加磁盘到存储池</h3>
+      <div v-if="window.showAddDiskDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+        <div class="dialog w-96 p-6">
+          <h3 class="dialog-title mb-4">添加磁盘到存储池</h3>
           <div class="space-y-2 max-h-60 overflow-auto mb-4">
             <div v-for="disk in window.availableDisks" :key="disk.drive"
                  @click="window.selectedNewDisk = disk.drive"
@@ -1405,16 +1149,16 @@
             <div v-if="!window.availableDisks?.length" class="text-center text-gray-500 py-4">无可用磁盘</div>
           </div>
           <div class="flex justify-end gap-2">
-            <button @click="window.showAddDiskDialog = false" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">取消</button>
-            <button @click="addDiskToPool(window)" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">添加</button>
+            <button @click="window.showAddDiskDialog = false" class="btn btn-secondary">取消</button>
+            <button @click="addDiskToPool(window)" class="btn btn-primary">添加</button>
           </div>
         </div>
       </div>
 
       <!-- 创建存储池对话框 -->
-<div v-if="window.showCreatePoolDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-lg shadow-xl w-[450px] p-6">
-    <h3 class="text-lg font-bold mb-4">➕ 创建存储池</h3>
+<div v-if="window.showCreatePoolDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+  <div class="dialog w-[450px] p-6">
+    <h3 class="dialog-title mb-4"><ui-icon name="plus"></ui-icon> 创建存储池</h3>
     <p class="text-sm text-gray-500 mb-4">选择要加入存储池的磁盘（可多选，已排除系统盘）</p>
     <div class="space-y-2 max-h-72 overflow-auto mb-4">
       <div v-for="disk in window.createPoolDisks" :key="disk.drive"
@@ -1422,7 +1166,7 @@
            :class="window.createPoolSelected.includes(disk.drive) ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:bg-gray-50'"
            class="p-3 border-2 rounded-lg cursor-pointer transition-all">
         <div class="flex items-center gap-3">
-          <span class="text-xl">{{ window.createPoolSelected.includes(disk.drive) ? '☑️' : '⬜' }}</span>
+          <span class="text-xl"><ui-icon :name="window.createPoolSelected.includes(disk.drive) ? 'check-square' : 'square'"></ui-icon></span>
           <div class="flex-1">
             <div class="font-semibold">{{ disk.drive }}</div>
             <div class="text-xs text-gray-500">
@@ -1432,7 +1176,7 @@
         </div>
       </div>
       <div v-if="!window.createPoolDisks?.length" class="text-center text-gray-500 py-8">
-        <div class="text-3xl mb-2">😕</div>
+        <div class="text-3xl mb-2"><ui-icon name="face-sad"></ui-icon></div>
         <p>无可用磁盘</p>
       </div>
     </div>
@@ -1440,11 +1184,10 @@
       已选择 {{ window.createPoolSelected.length }} 个磁盘
     </div>
     <div class="flex justify-end gap-2">
-      <button @click="window.showCreatePoolDialog = false" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+      <button @click="window.showCreatePoolDialog = false" class="btn btn-secondary">取消</button>
       <button @click="confirmCreateNodePool(window)"
               :disabled="!window.createPoolSelected?.length"
-              :class="window.createPoolSelected?.length ? 'bg-green-500 hover:bg-green-600' : 'bg-gray-300 cursor-not-allowed'"
-              class="px-4 py-2 text-white rounded-lg">
+              class="btn btn-primary">
         创建存储池
       </button>
     </div>
@@ -1452,34 +1195,34 @@
 </div>
 
       <!-- 逻辑卷对话框 -->
-      <div v-if="window.showVolumeDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg shadow-xl w-96 p-6">
-          <h3 class="text-lg font-bold mb-4">{{ window.volumeEditMode ? '编辑' : '新建' }}逻辑卷</h3>
+      <div v-if="window.showVolumeDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+        <div class="dialog w-96 p-6">
+          <h3 class="dialog-title mb-4">{{ window.volumeEditMode ? '编辑' : '新建' }}逻辑卷</h3>
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-medium mb-1">卷名 (英文)</label>
-              <input v-model="window.volumeForm.name" :disabled="window.volumeEditMode" class="w-full border rounded px-3 py-2" placeholder="如: movies">
+              <input v-model="window.volumeForm.name" :disabled="window.volumeEditMode" class="w-full border rounded-lg px-3 py-2" placeholder="如: movies">
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">显示名称</label>
-              <input v-model="window.volumeForm.display_name" class="w-full border rounded px-3 py-2" placeholder="如: 电影库">
+              <input v-model="window.volumeForm.display_name" class="w-full border rounded-lg px-3 py-2" placeholder="如: 电影库">
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">图标</label>
               <div class="flex flex-wrap gap-2">
-                <button v-for="icon in ['📁', '📂', '🗂️', '📦', '🎬', '🎵', '📷', '🎮', '💾', '📚', '📀', '💿', '🖥️', '☁️', '📝', '🔒']"
+                <button v-for="icon in ['folder', 'folder-open', 'collection', 'cube', 'film', 'music', 'camera', 'puzzle', 'hard-drive', 'book-open', 'disc', 'archive', 'server', 'cloud', 'pencil-alt', 'lock']"
                         type="button"
                         :key="icon"
                         @click="window.volumeForm.icon = icon"
                         :class="window.volumeForm.icon === icon ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200'"
                         class="w-10 h-10 rounded-lg text-xl flex items-center justify-center transition">
-                  {{ icon }}
+                  <ui-icon :name="icon"></ui-icon>
                 </button>
               </div>
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">存储策略</label>
-              <select v-model="window.volumeForm.strategy" class="w-full border rounded px-3 py-2">
+              <select v-model="window.volumeForm.strategy" class="w-full border rounded-lg px-3 py-2">
                 <option value="largest_free">最大可用空间优先</option>
 <option value="round_robin">轮询分配</option>
 <option value="balanced">按比例加权</option>
@@ -1490,8 +1233,8 @@
   <label class="block text-sm font-medium mb-1">容量上限（可选）</label>
   <div class="flex gap-2">
     <input type="number" v-model.number="window.volumeForm.quota"
-           class="flex-1 border rounded px-3 py-2" placeholder="0 表示不限制" min="0">
-    <select v-model="window.volumeForm.quotaUnit" class="w-20 border rounded px-2 py-2">
+           class="flex-1 border rounded-lg px-3 py-2" placeholder="0 表示不限制" min="0">
+    <select v-model="window.volumeForm.quotaUnit" class="w-20 border rounded-lg px-2 py-2">
       <option value="GB">GB</option>
       <option value="TB">TB</option>
     </select>
@@ -1500,8 +1243,8 @@
 </div>
           </div>
           <div class="flex justify-end gap-2 mt-6">
-            <button @click="window.showVolumeDialog = false" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">取消</button>
-            <button @click="saveVolume(window)" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">保存</button>
+            <button @click="window.showVolumeDialog = false" class="btn btn-secondary">取消</button>
+            <button @click="saveVolume(window)" class="btn btn-primary">保存</button>
           </div>
         </div>
       </div>
@@ -1511,22 +1254,21 @@
 </div>
 
 
-
           <!-- 文件管理窗口 -->
 <div v-else-if="window.type === 'file-manager'" class="h-full flex flex-col bg-gray-50">
   <!-- 标题栏 -->
-  <div class="px-6 py-4 border-b bg-gradient-to-r from-yellow-50 to-orange-50">
-    <h3 class="text-xl font-bold flex items-center gap-2">
-      <span class="text-3xl">📁</span>
+  <div class="panel-header">
+    <h3 class="panel-title">
+      <span class="panel-icon"><ui-icon name="folder"></ui-icon></span>
       文件管理
     </h3>
-    <p class="text-sm text-gray-600 mt-1">浏览和管理各节点的文件</p>
+    <p class="panel-subtitle">浏览和管理各节点的文件</p>
   </div>
 
   <!-- 工具栏 -->
   <div class="px-6 py-3 bg-white border-b flex items-center gap-4">
     <div class="flex-1 flex items-center gap-2">
-      <span class="text-sm text-gray-500">📍</span>
+      <span class="text-sm text-gray-500"><ui-icon name="location-marker"></ui-icon></span>
       <span class="text-sm font-medium">
         {{ window.selectedFmNode?.name || '未选择' }}
       </span>
@@ -1535,15 +1277,15 @@
       <span v-if="window.currentPath" class="text-gray-400">/</span>
       <span v-if="window.currentPath" class="text-sm text-gray-600">{{ window.currentPath }}</span>
     </div>
-    <button @click="refreshFileList(window)" class="px-3 py-1.5 text-sm bg-gray-100 rounded hover:bg-gray-200">
-      🔄 刷新
+    <button @click="refreshFileList(window)" class="btn btn-secondary btn-sm">
+      <ui-icon name="refresh"></ui-icon> 刷新
     </button>
-    <label class="px-3 py-1.5 text-sm bg-blue-500 text-white rounded hover:bg-blue-600 cursor-pointer">
-      📤 上传
+    <label class="btn btn-primary btn-sm">
+      <ui-icon name="upload"></ui-icon> 上传
       <input type="file" multiple class="hidden" @change="handleFmUpload($event, window)">
     </label>
-    <button @click="createFolder(window)" class="px-3 py-1.5 text-sm bg-green-500 text-white rounded hover:bg-green-600">
-      📁 新建文件夹
+    <button @click="createFolder(window)" class="btn btn-secondary btn-sm">
+      <ui-icon name="folder"></ui-icon> 新建文件夹
     </button>
   </div>
 
@@ -1553,14 +1295,14 @@
     <div class="w-48 border-r bg-white flex flex-col">
       <!-- 跨节点存储 -->
       <div v-if="window.crossEcVolume" class="border-b">
-        <div class="px-3 py-2 bg-gradient-to-r from-green-50 to-teal-50 text-sm font-semibold text-green-700">
-          🌐 跨节点存储
+        <div class="px-3 py-2 text-sm font-semibold text-green-700 bg-green-50">
+          <ui-icon name="globe"></ui-icon> 跨节点存储
         </div>
         <div @click="selectCrossEcVolume(window)"
              :class="window.selectedVolumeType === 'cross-ec' ? 'bg-green-50 border-l-4 border-green-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
              class="px-3 py-2 cursor-pointer transition-all">
           <div class="flex items-center gap-2">
-            <span class="text-lg">🛡️</span>
+            <span class="text-lg"><ui-icon name="shield"></ui-icon></span>
             <span class="text-sm font-medium">EC纠删码卷</span>
           </div>
           <div class="text-xs text-gray-500 ml-6">K={{ window.crossEcVolume.k }}, M={{ window.crossEcVolume.m }}</div>
@@ -1570,14 +1312,14 @@
 
       <!-- 跨节点存储池 -->
       <div v-for="pool in window.crossPools || []" :key="'pool-'+pool.id" class="border-b">
-        <div class="px-3 py-2 bg-gradient-to-r from-purple-50 to-indigo-50 text-sm font-semibold text-purple-700">
-          🗄️ {{ pool.display_name || pool.name }}
+        <div class="px-3 py-2 text-sm font-semibold text-blue-700 bg-blue-50">
+          <ui-icon name="archive"></ui-icon> {{ pool.display_name || pool.name }}
         </div>
         <div @click="selectFmCrossPool(window, pool)"
-             :class="window.selectedVolumeType === 'cross-pool' && window.selectedCrossPool?.id === pool.id ? 'bg-purple-50 border-l-4 border-purple-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
+             :class="window.selectedVolumeType === 'cross-pool' && window.selectedCrossPool?.id === pool.id ? 'bg-blue-50 border-l-4 border-blue-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
              class="px-3 py-2 cursor-pointer transition-all">
           <div class="flex items-center gap-2">
-            <span class="text-lg">📦</span>
+            <span class="text-lg"><ui-icon name="cube"></ui-icon></span>
             <span class="text-sm font-medium">浏览文件</span>
           </div>
           <div class="text-xs text-gray-500 ml-6">跨节点池</div>
@@ -1585,9 +1327,8 @@
       </div>
 
 
-
       <div class="px-3 py-2 bg-gray-50 border-b text-sm font-semibold text-gray-600">
-        📡 节点
+        <ui-icon name="signal"></ui-icon> 节点
       </div>
       <div class="flex-1 overflow-auto">
         <div v-for="node in window.fmNodes" :key="node.id"
@@ -1609,7 +1350,7 @@
     <!-- 中栏：存储卷列表 -->
     <div class="w-52 border-r bg-white flex flex-col">
       <div class="px-3 py-2 bg-gray-50 border-b text-sm font-semibold text-gray-600">
-        💾 存储卷
+        <ui-icon name="hard-drive"></ui-icon> 存储卷
       </div>
       <div class="flex-1 overflow-auto">
         <div v-if="window.fmDisksLoading" class="flex items-center justify-center py-8">
@@ -1622,26 +1363,25 @@
                :class="window.selectedVolumeType === 'single-ec' ? 'bg-green-50 border-l-4 border-green-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
                class="px-3 py-2 cursor-pointer transition-all border-b">
             <div class="flex items-center gap-2">
-              <span class="text-lg">🛡️</span>
+              <span class="text-lg"><ui-icon name="shield"></ui-icon></span>
               <span class="text-sm font-semibold text-green-700">EC纠删码卷</span>
             </div>
             <div class="text-xs text-gray-500 ml-6">K={{ window.fmEcVolume.k }}, M={{ window.fmEcVolume.m }}</div>
           </div>
 
 
-
           <!-- 跨节点池逻辑卷 -->
           <template v-if="window.selectedVolumeType === 'cross-pool' && window.selectedCrossPool">
-            <div class="px-3 py-1 bg-purple-100 text-xs text-purple-600 font-medium">
+            <div class="px-3 py-1 bg-blue-100 text-xs text-blue-600 font-medium">
               {{ window.selectedCrossPool.display_name || window.selectedCrossPool.name }} 的逻辑卷
             </div>
             <div v-for="vol in window.crossPoolVolumes || []" :key="'cpv-'+vol.name"
                  @click="selectCrossPoolVolume(window, vol)"
-                 :class="window.selectedCrossPoolVolume?.name === vol.name ? 'bg-purple-50 border-l-4 border-purple-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
+                 :class="window.selectedCrossPoolVolume?.name === vol.name ? 'bg-blue-50 border-l-4 border-blue-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
                  class="px-3 py-2 cursor-pointer transition-all border-b">
               <div class="flex items-center gap-2">
-                <span class="text-lg">{{ vol.icon || '📂' }}</span>
-                <span class="text-sm font-semibold text-purple-700">{{ vol.display_name || vol.name }}</span>
+                <span class="text-lg"><ui-icon :name="vol.icon || 'folder-open'"></ui-icon></span>
+                <span class="text-sm font-semibold text-blue-700">{{ vol.display_name || vol.name }}</span>
               </div>
               <div class="text-xs text-gray-500 ml-6">跨节点逻辑卷</div>
             </div>
@@ -1656,18 +1396,18 @@
 <div v-if="window.fmHasPool && !window.fmPoolVolumes?.length"
      class="px-3 py-2 text-gray-500 text-sm border-b bg-gray-50">
   <div class="flex items-center gap-2">
-    <span>🗄️</span>
+    <span><ui-icon name="archive"></ui-icon></span>
     <span>存储池</span>
   </div>
   <div class="text-xs text-gray-400 ml-6">暂无逻辑卷，请先在空间管理中创建</div>
 </div>
           <div v-for="vol in window.fmPoolVolumes || []" :key="vol.name"
                @click="selectFmVolume(window, 'pool', vol)"
-               :class="window.selectedVolumeType === 'pool' && window.selectedPoolVolume?.name === vol.name ? 'bg-purple-50 border-l-4 border-purple-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
+               :class="window.selectedVolumeType === 'pool' && window.selectedPoolVolume?.name === vol.name ? 'bg-blue-50 border-l-4 border-blue-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
                class="px-3 py-2 cursor-pointer transition-all border-b">
             <div class="flex items-center gap-2">
-              <span class="text-lg">{{ vol.icon || '📦' }}</span>
-              <span class="text-sm font-semibold text-purple-700">{{ vol.display_name || vol.name }}</span>
+              <span class="text-lg"><ui-icon :name="vol.icon || 'cube'"></ui-icon></span>
+              <span class="text-sm font-semibold text-blue-700">{{ vol.display_name || vol.name }}</span>
             </div>
             <div class="text-xs text-gray-500 ml-6">逻辑卷</div>
           </div>
@@ -1681,7 +1421,7 @@
                :class="window.selectedVolumeType === 'disk' && window.selectedFmDisk === disk.mount ? 'bg-blue-50 border-l-4 border-blue-500' : 'hover:bg-gray-50 border-l-4 border-transparent'"
                class="px-3 py-2 cursor-pointer transition-all">
             <div class="flex items-center gap-2">
-              <span class="text-lg">💾</span>
+              <span class="text-lg"><ui-icon name="hard-drive"></ui-icon></span>
               <span class="text-sm font-mono font-semibold">{{ disk.mount }}</span>
             </div>
             <div class="ml-6 mt-1">
@@ -1709,7 +1449,7 @@
     <!-- 右栏：文件列表 -->
     <div class="flex-1 bg-white flex flex-col min-w-0">
       <div class="px-3 py-2 bg-gray-50 border-b text-sm font-semibold text-gray-600 flex items-center justify-between">
-        <span>📄 文件</span>
+        <span><ui-icon name="document"></ui-icon> 文件</span>
         <span v-if="window.fmFiles?.length" class="font-normal text-gray-400">
           {{ window.fmFiles.length }} 项
         </span>
@@ -1725,7 +1465,7 @@
           <div v-if="window.currentPath"
                @click="goUpFolder(window)"
                class="px-4 py-2 flex items-center gap-3 hover:bg-gray-50 cursor-pointer border-b">
-            <span class="text-xl">⬆️</span>
+            <span class="text-xl"><ui-icon name="arrow-up"></ui-icon></span>
             <span class="text-sm text-gray-600">..</span>
           </div>
 
@@ -1740,7 +1480,7 @@
                    @click.stop
                    @change="toggleFileSelect(window, file)"
                    class="w-4 h-4">
-            <span class="text-xl">{{ file.is_dir ? '📁' : getFileIcon(file.name) }}</span>
+            <span class="text-xl"><ui-icon :name="file.is_dir ? 'file-folder' : getFileIcon(file.name)"></ui-icon></span>
             <div class="flex-1 min-w-0">
               <div class="text-sm font-medium truncate flex items-center gap-2">
   {{ file.name }}
@@ -1758,23 +1498,23 @@
             <div class="flex gap-1">
               <button v-if="!file.is_dir" @click.stop="downloadFile(window, file)"
                       class="p-1 text-blue-500 hover:bg-blue-100 rounded" title="下载">
-                ⬇️
+                <ui-icon name="download"></ui-icon>
               </button>
               <button @click.stop="deleteFile(window, file)"
                       class="p-1 text-red-500 hover:bg-red-100 rounded" title="删除">
-                🗑️
+                <ui-icon name="trash"></ui-icon>
               </button>
             </div>
           </div>
 
           <div v-if="!window.fmFiles?.length" class="px-4 py-12 text-center text-gray-400">
-            <div class="text-4xl mb-2">📭</div>
+            <div class="text-4xl mb-2"><ui-icon name="inbox"></ui-icon></div>
             <div class="text-sm">文件夹为空</div>
           </div>
         </template>
 
         <div v-else class="px-4 py-12 text-center text-gray-400">
-          <div class="text-4xl mb-2">👈</div>
+          <div class="text-4xl mb-2"><ui-icon name="cursor-click"></ui-icon></div>
           <div class="text-sm">请选择节点和磁盘</div>
         </div>
       </div>
@@ -1785,17 +1525,17 @@
         <span class="text-sm text-gray-600">已选择 {{ window.selectedFiles.length }} 项</span>
         <div class="flex gap-2">
          <button @click.stop="previewSelected(window)"
-        class="px-3 py-1.5 text-sm bg-green-500 text-white rounded hover:bg-green-600"
+        class="btn btn-secondary btn-sm"
         title="预览">
-  👁️ 预览
+  <ui-icon name="eye"></ui-icon> 预览
 </button>
-          <button @click="downloadSelected(window)" class="px-3 py-1.5 text-sm bg-blue-500 text-white rounded hover:bg-blue-600">
-            ⬇️ 下载
+          <button @click="downloadSelected(window)" class="btn btn-primary btn-sm">
+            <ui-icon name="download"></ui-icon> 下载
           </button>
-          <button @click="deleteSelected(window)" class="px-3 py-1.5 text-sm bg-red-500 text-white rounded hover:bg-red-600">
-            🗑️ 删除
+          <button @click="deleteSelected(window)" class="btn btn-danger-outline btn-sm">
+            <ui-icon name="trash"></ui-icon> 删除
           </button>
-          <button @click="window.selectedFiles = []" class="px-3 py-1.5 text-sm bg-gray-200 rounded hover:bg-gray-300">
+          <button @click="window.selectedFiles = []" class="btn btn-secondary btn-sm">
             取消选择
           </button>
         </div>
@@ -1815,11 +1555,11 @@
       <span class="font-medium truncate">{{ window.previewFile.name }}</span>
       <div class="flex gap-2">
         <button @click="downloadFile(window, {name: window.previewFile.name})"
-                class="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600">
+                class="btn btn-primary btn-sm">
           下载
         </button>
         <button @click="closePreview(window)"
-                class="px-3 py-1 text-sm bg-gray-200 rounded hover:bg-gray-300">
+                class="btn btn-secondary btn-sm">
           关闭
         </button>
       </div>
@@ -1868,12 +1608,12 @@
             <div v-if="window.loading" class="absolute inset-0 bg-white/50 flex items-center justify-center z-10" style="top: 0; left: 0; right: 0; bottom: 0;">
               <div class="loading"></div> <span class="ml-2">正在加载数据...</span>
             </div>
-            <div class="px-6 py-4 border-b bg-gradient-to-r from-orange-50 to-red-50">
-              <h3 class="text-xl font-bold flex items-center gap-2">
-                <span class="text-3xl">🔒</span>
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <span class="panel-icon"><ui-icon name="key"></ui-icon></span>
                 权限管理
               </h3>
-              <p class="text-sm text-gray-600 mt-1">配置用户和节点的访问权限</p>
+              <p class="panel-subtitle">配置用户和节点的访问权限</p>
             </div>
 
             <div class="flex-1 overflow-auto p-6 bg-gray-50">
@@ -1883,27 +1623,27 @@
     <button @click="window.permissionTab = 'users'"
             :class="window.permissionTab === 'users' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-600'"
             class="px-4 py-2 font-semibold">
-      👥 用户权限
+      <ui-icon name="users"></ui-icon> 用户权限
     </button>
     <button @click="window.permissionTab = 'groups'"
             :class="window.permissionTab === 'groups' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-600'"
             class="px-4 py-2 font-semibold">
-      📁 节点分组
+      <ui-icon name="folder"></ui-icon> 节点分组
     </button>
     <button @click="window.permissionTab = 'nodes'"
             :class="window.permissionTab === 'nodes' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-600'"
             class="px-4 py-2 font-semibold">
-      🖥️ 节点控制
+      <ui-icon name="server"></ui-icon> 节点控制
     </button>
   </div>
 
 <div v-if="window.permissionTab === 'users'">
               <!-- 用户权限管理 -->
-              <div class="bg-white rounded-lg shadow border p-6 mb-6">
+              <div class="bg-white rounded-lg border shadow-sm p-6 mb-6">
                 <div class="flex justify-between items-center mb-4">
                   <h4 class="font-bold text-lg">用户访问权限</h4>
                   <button @click="createUser(window)"
-        class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+        class="btn btn-primary">
   + 添加用户
 </button>
                 </div>
@@ -1921,7 +1661,7 @@
                   <tbody v-if="!window.loading">
   <tr v-if="!window.users || window.users.length === 0">
     <td colspan="5" class="p-8 text-center text-gray-500">
-      <div class="text-4xl mb-2">👥</div>
+      <div class="text-4xl mb-2"><ui-icon name="users"></ui-icon></div>
       <div class="text-sm">暂无用户</div>
     </td>
   </tr>
@@ -1939,31 +1679,31 @@
     <td class="p-3">
       <select v-model="user.role" @change="user.file_permission = getPermissionByRole(user.role); updateUserPermissions(user)"
               :disabled="user.username === 'admin'"
-              class="px-3 py-1 border rounded text-xs"
+              class="px-3 py-1 border rounded-lg text-xs"
               :class="{ 'cursor-not-allowed bg-gray-100': user.username === 'admin' }">
-        <option value="admin">👑 管理员</option>
-        <option value="user">👤 普通用户</option>
-        <option value="guest">👁️ 访客</option>
+        <option value="admin">管理员</option>
+        <option value="user">普通用户</option>
+        <option value="guest">访客</option>
       </select>
     </td>
 
     <td class="p-3">
       <select v-model="user.file_permission" @change="updateUserPermissions(user)"
               :disabled="user.username === 'admin'"
-              class="px-3 py-1 border rounded text-xs"
+              class="px-3 py-1 border rounded-lg text-xs"
               :class="{ 'cursor-not-allowed bg-gray-100': user.username === 'admin' }">
-        <option value="readonly">👁️ 只读</option>
-        <option value="readwrite">✏️ 读写</option>
-        <option value="fullcontrol">🔓 完全控制</option>
+        <option value="readonly">只读</option>
+        <option value="readwrite">读写</option>
+        <option value="fullcontrol">完全控制</option>
       </select>
     </td>
 
     <td class="p-3">
       <select v-model="user.node_access.type" @change="updateUserNodeAccess(user)"
               :disabled="user.username === 'admin'"
-              class="px-3 py-1 border rounded text-xs"
+              class="px-3 py-1 border rounded-lg text-xs"
               :class="{ 'cursor-not-allowed bg-gray-100': user.username === 'admin' }">
-        <option value="all">✓ 所有节点</option>
+        <option value="all">所有节点</option>
         <option value="groups">按分组</option>
         <option value="custom">自定义</option>
       </select>
@@ -1971,15 +1711,15 @@
 
     <td class="p-3">
       <div v-if="user.username === 'admin'" class="flex gap-2">
-        <button class="px-3 py-1 bg-gray-300 text-gray-500 rounded text-xs cursor-not-allowed">
+        <button class="btn btn-secondary btn-xs cursor-not-allowed">
           系统管理员
         </button>
       </div>
       <div v-else class="flex gap-2">
-        <button @click="openUserAccessDetail(user)" class="px-3 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600">
+        <button @click="openUserAccessDetail(user)" class="btn btn-primary btn-xs">
           编辑
         </button>
-        <button @click="deleteUser(window, user)" class="px-3 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600">
+        <button @click="deleteUser(window, user)" class="btn btn-danger-outline btn-xs">
           删除
         </button>
       </div>
@@ -1990,22 +1730,22 @@
               </div>
 
               <!-- 权限类型说明 -->
-              <div class="bg-white rounded-lg shadow border p-6 mb-6">
+              <div class="bg-white rounded-lg border shadow-sm p-6 mb-6">
                 <h4 class="font-bold text-lg mb-4">权限说明</h4>
                 <div class="grid grid-cols-3 gap-4">
                   <div class="border rounded-lg p-4">
-                    <div class="text-3xl mb-2">👁️</div>
+                    <div class="text-3xl mb-2"><ui-icon name="eye"></ui-icon></div>
                     <div class="font-semibold mb-1">只读权限</div>
                     <div class="text-xs text-gray-600">
                      • 查看文件列表<br>
                       • 下载文件<br>
-                      • 🚫 不能上传/修改/删除文件<br>
-                      • 🚫 不能进行系统配置
+                      • <ui-icon name="ban"></ui-icon> 不能上传/修改/删除文件<br>
+                      • <ui-icon name="ban"></ui-icon> 不能进行系统配置
                     </div>
                   </div>
 
                   <div class="border rounded-lg p-4">
-                    <div class="text-3xl mb-2">✏️</div>
+                    <div class="text-3xl mb-2"><ui-icon name="pencil"></ui-icon></div>
                     <div class="font-semibold mb-1">读写权限</div>
                     <div class="text-xs text-gray-600">
                       • 所有只读权限<br>
@@ -2017,7 +1757,7 @@
                   </div>
 
                   <div class="border rounded-lg p-4">
-                    <div class="text-3xl mb-2">🔓</div>
+                    <div class="text-3xl mb-2"><ui-icon name="lock-open"></ui-icon></div>
                     <div class="font-semibold mb-1">完全控制</div>
                     <div class="text-xs text-gray-600">
                       • 所有读写权限<br>
@@ -2028,9 +1768,9 @@
                     </div>
                   </div>
                   <!-- 加密功能说明 -->
-<div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200 p-6 mt-4">
+<div class="rounded-lg border border-blue-200 p-6 mt-4 bg-blue-50">
   <div class="flex items-start gap-3">
-    <div class="text-3xl">🔐</div>
+    <div class="text-3xl"><ui-icon name="lock"></ui-icon></div>
     <div class="flex-1">
       <div class="font-semibold text-lg mb-2">文件加密</div>
       <div class="text-sm text-gray-700">
@@ -2047,11 +1787,11 @@
 
               <!-- 节点分组标签页 -->
   <div v-if="window.permissionTab === 'groups'">
-    <div class="bg-white rounded-lg shadow border p-6">
+    <div class="bg-white rounded-lg border shadow-sm p-6">
       <div class="flex justify-between items-center mb-4">
         <h4 class="font-bold text-lg">节点分组管理</h4>
         <button @click="openCreateGroupDialog(window)"
-                class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                class="btn btn-primary">
           + 创建分组
         </button>
       </div>
@@ -2059,7 +1799,7 @@
       <!-- 分组列表 -->
       <div class="space-y-3">
         <div v-if="window.groups && window.groups.length === 0" class="text-center py-8 text-gray-500">
-          <div class="text-4xl mb-2">📦</div>
+          <div class="text-4xl mb-2"><ui-icon name="cube"></ui-icon></div>
           <div class="text-sm">还没有创建任何分组</div>
           <div class="text-xs mt-1">点击上方"创建分组"按钮开始</div>
         </div>
@@ -2067,7 +1807,7 @@
              class="border rounded-lg p-4 hover:bg-gray-50">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <span class="text-3xl">{{ group.icon }}</span>
+              <span class="text-3xl"><ui-icon :name="group.icon"></ui-icon></span>
               <div>
                 <div class="font-semibold">{{ group.name }}</div>
                 <div class="text-xs text-gray-600">{{ group.description }}</div>
@@ -2078,11 +1818,11 @@
             </div>
             <div class="flex gap-2">
               <button @click="openEditGroupDialog(window, group)"
-                      class="px-3 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600">
+                      class="btn btn-secondary btn-xs">
                 编辑
               </button>
               <button @click="deleteNodeGroup(window, group)"
-                      class="px-3 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600">
+                      class="btn btn-danger-outline btn-xs">
                 删除
               </button>
             </div>
@@ -2093,7 +1833,7 @@
             <div class="flex flex-wrap gap-2">
               <span v-for="nodeId in group.nodes" :key="nodeId"
                     class="px-2 py-1 bg-gray-100 rounded text-xs">
-                🖥️ {{ getNodeName(nodeId) }}
+                <ui-icon name="server"></ui-icon> {{ getNodeName(nodeId) }}
               </span>
             </div>
           </div>
@@ -2104,19 +1844,19 @@
 
               <!-- 节点访问控制标签页 -->
   <div v-if="window.permissionTab === 'nodes'">
-              <div class="bg-white rounded-lg shadow border p-6">
+              <div class="bg-white rounded-lg border shadow-sm p-6">
   <h4 class="font-bold text-lg mb-4">节点访问控制</h4>
   <div class="space-y-3">
 
     <div v-if="window.nodes && window.nodes.length === 0" class="text-center py-8 text-gray-500">
-      <div class="text-4xl mb-2">🖥️</div>
+      <div class="text-4xl mb-2"><ui-icon name="server"></ui-icon></div>
       <div class="text-sm">暂无节点</div>
     </div>
 
     <div v-for="node in window.nodes || []" :key="node.id"
          class="flex items-center justify-between p-4 border rounded-lg">
       <div class="flex items-center gap-3">
-        <div class="text-3xl">🖥️</div>
+        <div class="text-3xl"><ui-icon name="server"></ui-icon></div>
         <div>
           <div class="font-semibold">{{ node.name }}</div>
           <div class="text-xs text-gray-600">{{ node.ip }}:{{ node.port }}</div>
@@ -2126,7 +1866,7 @@
         <span class="text-xs text-gray-600">访问策略:</span>
         <select :value="node.access_policy || 'all_users'"
         @change="updateNodePolicy(node.id, $event.target.value)"
-                class="px-3 py-1 border rounded text-sm">
+                class="px-3 py-1 border rounded-lg text-sm">
           <option value="all_users">所有用户</option>
           <option value="admin_only">仅管理员</option>
           <option value="whitelist">白名单用户</option>
@@ -2136,14 +1876,13 @@
     </div>
 
 
-
 </div>
               </div>
 
   <!-- 白名单管理区域 -->
 
-  <div class="bg-white rounded-lg shadow border p-6 mt-6">
-    <h4 class="font-bold text-lg mb-4">📋 白名单用户管理</h4>
+  <div class="bg-white rounded-lg border shadow-sm p-6 mt-6">
+    <h4 class="font-bold text-lg mb-4"><ui-icon name="clipboard"></ui-icon> 白名单用户管理</h4>
     <p class="text-sm text-gray-600 mb-4">将用户加入白名单后，所有设置为"白名单用户"策略的节点都允许这些用户访问</p>
 
     <div class="flex gap-6">
@@ -2151,7 +1890,7 @@
       <div class="flex-1">
         <div class="text-sm font-semibold mb-2">添加用户到白名单</div>
         <select @change="addToWhitelist($event.target.value); $event.target.value=''"
-                class="w-full px-3 py-2 border rounded">
+                class="w-full px-3 py-2 border rounded-lg">
           <option value="">选择用户...</option>
           <option v-for="user in allUsersForWhitelist.filter(u => !whitelistUsers.find(w => w.user_id === u.id))"
                   :key="user.id" :value="user.id">
@@ -2169,7 +1908,7 @@
           </div>
           <div v-for="user in whitelistUsers" :key="user.id"
                class="flex justify-between items-center p-2 border-b last:border-b-0 hover:bg-gray-50">
-            <span class="text-sm">👤 {{ user.username }}</span>
+            <span class="text-sm"><ui-icon name="user"></ui-icon> {{ user.username }}</span>
             <button @click="removeFromWhitelist(user.user_id)"
                     class="text-red-500 text-xs hover:text-red-700">移除</button>
           </div>
@@ -2183,7 +1922,7 @@
               <!-- 提示信息 -->
               <div class="mt-6 bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
                 <div class="flex items-start gap-3">
-                  <span class="text-2xl">⚠️</span>
+                  <span class="text-2xl"><ui-icon name="warn"></ui-icon></span>
                   <div class="text-sm text-yellow-800">
                     <p class="font-semibold mb-1">权限管理注意事项:</p>
                     <ul class="list-disc list-inside space-y-1">
@@ -2199,21 +1938,21 @@
           </div>
 
 
-        <!-- 🔐 加密管理窗口 -->
+        <!-- 加密管理窗口 -->
 <div v-if="window.type === 'encryption'" class="h-full flex flex-col">
 
   <!-- 顶部标题 -->
-  <div class="px-6 py-4 border-b bg-gradient-to-r from-indigo-50 to-purple-50 flex justify-between items-center">
+  <div class="panel-header flex justify-between items-center">
     <div>
-      <h3 class="text-xl font-bold flex items-center gap-2">
-        <span class="text-3xl">🔐</span>
+      <h3 class="panel-title">
+        <span class="panel-icon"><ui-icon name="lock"></ui-icon></span>
         加密管理中心
       </h3>
-      <p class="text-sm text-gray-600 mt-1">管理节点加密与磁盘加密状态</p>
+      <p class="panel-subtitle">管理节点加密与磁盘加密状态</p>
     </div>
     <div v-if="window.encryptionView === 'detail'">
       <button @click="returnToEncryptionOverview(window)"
-              class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 transition">
+              class="btn btn-secondary">
         ← 返回节点列表
       </button>
     </div>
@@ -2226,7 +1965,7 @@
     <div class="grid grid-cols-4 gap-4 mb-6">
       <div class="bg-white rounded-xl p-4 border shadow-sm">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-2xl">🖥️</div>
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-2xl text-blue-600"><ui-icon name="server"></ui-icon></div>
           <div>
             <div class="text-2xl font-bold text-gray-800">{{ window.nodes.length }}</div>
             <div class="text-xs text-gray-500">总节点数</div>
@@ -2235,7 +1974,7 @@
       </div>
       <div class="bg-white rounded-xl p-4 border shadow-sm">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-2xl">✅</div>
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-2xl"><ui-icon name="ok"></ui-icon></div>
           <div>
            <div class="text-2xl font-bold text-green-600">{{ window.nodes.filter(n => n.status === 'online').length }}</div>
             <div class="text-xs text-gray-500">在线节点</div>
@@ -2244,16 +1983,16 @@
       </div>
       <div class="bg-white rounded-xl p-4 border shadow-sm">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-2xl">🔐</div>
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-2xl text-blue-600"><ui-icon name="lock"></ui-icon></div>
           <div>
-            <div class="text-2xl font-bold text-purple-600">{{ window.encryptedNodeCount || 0 }}</div>
+            <div class="text-2xl font-bold text-blue-600">{{ window.encryptedNodeCount || 0 }}</div>
             <div class="text-xs text-gray-500">已加密节点</div>
           </div>
         </div>
       </div>
       <div class="bg-white rounded-xl p-4 border shadow-sm">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center text-2xl">🔒</div>
+          <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center text-2xl text-yellow-600"><ui-icon name="lock"></ui-icon></div>
           <div>
             <div class="text-2xl font-bold text-yellow-600">{{ window.lockedDiskCount || 0 }}</div>
             <div class="text-xs text-gray-500">已锁定磁盘</div>
@@ -2266,18 +2005,18 @@
     <div class="flex items-center justify-between mb-4">
       <h4 class="text-lg font-semibold text-gray-700">选择节点进行磁盘加密管理</h4>
       <button @click="loadEncryptionNodes(window)"
-              class="px-3 py-1.5 text-sm bg-white border rounded-lg hover:bg-gray-50 flex items-center gap-1">
-        🔄 刷新
+              class="btn btn-secondary btn-sm">
+        <ui-icon name="refresh"></ui-icon> 刷新
       </button>
     </div>
 
     <div v-if="window.loading" class="text-center text-gray-500 py-12">
-      <div class="text-4xl mb-2">⏳</div>
+      <div class="text-4xl mb-2"><ui-icon name="clock"></ui-icon></div>
       加载节点中...
     </div>
 
     <div v-else-if="window.nodes.length === 0" class="text-center py-12">
-      <div class="text-6xl mb-4">📭</div>
+      <div class="text-6xl mb-4"><ui-icon name="inbox"></ui-icon></div>
       <p class="text-gray-500">暂无可用节点</p>
       <p class="text-sm text-gray-400 mt-1">请先在节点管理中添加节点</p>
     </div>
@@ -2288,11 +2027,11 @@
            class="bg-white rounded-xl border overflow-hidden hover:shadow-lg hover:border-blue-400 cursor-pointer transition-all group">
 
         <!-- 节点头部 -->
-        <div class="px-5 py-4 border-b bg-gradient-to-r from-slate-50 to-gray-50 group-hover:from-blue-50 group-hover:to-indigo-50 transition-all">
+        <div class="px-5 py-4 border-b transition-colors bg-gray-50 group-hover:bg-blue-50">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 bg-white rounded-lg shadow-sm flex items-center justify-center text-xl border">
-                🖥️
+                <ui-icon name="server"></ui-icon>
               </div>
               <div>
                 <h4 class="font-bold text-gray-800">{{ node.name }}</h4>
@@ -2316,7 +2055,7 @@
   </div>
           <div class="flex items-center justify-between mb-3">
             <span class="text-sm text-gray-600">加密磁盘</span>
-            <span class="text-sm font-medium" :class="node.encryptedDisks > 0 ? 'text-purple-600' : 'text-gray-400'">
+            <span class="text-sm font-medium" :class="node.encryptedDisks > 0 ? 'text-blue-600' : 'text-gray-400'">
               {{ node.encryptedDisks || 0 }} 个
             </span>
           </div>
@@ -2324,7 +2063,7 @@
           <div class="flex items-center justify-between">
             <span class="text-sm text-gray-600">锁定状态</span>
             <span v-if="node.lockedDisks > 0" class="text-sm text-yellow-600 font-medium">
-              🔒 {{ node.lockedDisks }} 个已锁定
+              <ui-icon name="lock"></ui-icon> {{ node.lockedDisks }} 个已锁定
             </span>
             <span v-else class="text-sm text-gray-400">无锁定</span>
           </div>
@@ -2366,14 +2105,14 @@
         </div>
         <button v-if="getSelectedDisksCount(window) > 0"
                 @click="batchEncryptDisks(window)"
-                class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
-          🔐 批量启用加密
+                class="btn btn-primary">
+          <ui-icon name="lock"></ui-icon> 批量启用加密
         </button>
       </div>
 
       <!-- 提示信息 -->
       <div class="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-        ⚠️ 系统盘 (C:) 和数据盘 (D:) 已自动排除，不可进行加密操作
+        <ui-icon name="warn"></ui-icon> 系统盘 (C:) 和数据盘 (D:) 已自动排除，不可进行加密操作
       </div>
 
       <table class="w-full text-sm border border-gray-200 bg-white rounded-lg overflow-hidden">
@@ -2395,7 +2134,7 @@
                      type="checkbox"
                      v-model="disk.selected"
                      class="w-4 h-4 rounded cursor-pointer">
-              <span v-else-if="isDiskExcluded(disk.mount)" class="text-gray-400">🚫</span>
+              <span v-else-if="isDiskExcluded(disk.mount)" class="text-gray-400"><ui-icon name="ban"></ui-icon></span>
               <span v-else class="text-gray-400">-</span>
             </td>
             <td class="border px-2 py-2 font-mono">
@@ -2405,8 +2144,8 @@
             <td class="border px-2 py-2">{{ disk.capacity_gb }}</td>
             <td class="border px-2 py-2">
               <span v-if="isDiskExcluded(disk.mount)" class="text-gray-400">系统保护</span>
-              <span v-else-if="disk.is_encrypted && disk.is_locked" class="text-yellow-600 font-semibold">🔒 已锁定</span>
-              <span v-else-if="disk.is_encrypted && !disk.is_locked" class="text-green-600 font-semibold">✅ 已加密</span>
+              <span v-else-if="disk.is_encrypted && disk.is_locked" class="text-yellow-600 font-semibold"><ui-icon name="lock"></ui-icon> 已锁定</span>
+              <span v-else-if="disk.is_encrypted && !disk.is_locked" class="text-green-600 font-semibold"><ui-icon name="ok"></ui-icon> 已加密</span>
               <span v-else class="text-gray-500">未加密</span>
             </td>
             <td class="border px-2 py-2 text-center">
@@ -2416,30 +2155,30 @@
               <!-- 未加密：启用加密 -->
               <button v-else-if="!disk.is_encrypted"
                       @click="encryptDisk(window, window.selectedNodeId, disk.mount)"
-                      class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">
-                🔐 启用加密
+                      class="btn btn-primary btn-sm">
+                <ui-icon name="lock"></ui-icon> 启用加密
               </button>
 
               <!-- 已加密 + 已锁定：解锁 -->
               <button v-else-if="disk.is_locked"
                       @click="unlockDisk(window, window.selectedNodeId, disk.mount)"
-                      class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600">
-                🔓 解锁
+                      class="btn btn-primary btn-sm">
+                <ui-icon name="lock-open"></ui-icon> 解锁
               </button>
 
               <!-- 已加密 + 已解锁：显示3个操作 -->
               <div v-else class="flex justify-center gap-2">
                 <button @click="lockDisk(window, window.selectedNodeId, disk.mount)"
-                        class="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600">
-                  🔒 锁定
+                        class="btn btn-secondary btn-sm">
+                  <ui-icon name="lock"></ui-icon> 锁定
                 </button>
                 <button @click="decryptDisk(window, window.selectedNodeId, disk.mount)"
-                        class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600">
-                  🧹 永久解密
+                        class="btn btn-danger-outline btn-sm">
+                  <ui-icon name="lock-open"></ui-icon> 永久解密
                 </button>
                 <button @click="changePassword(window, window.selectedNodeId, disk.mount)"
-                        class="px-3 py-1 bg-purple-500 text-white rounded hover:bg-purple-600">
-                  🔑 改密码
+                        class="btn btn-secondary btn-sm">
+                  <ui-icon name="key"></ui-icon> 改密码
                 </button>
               </div>
             </td>
@@ -2458,96 +2197,96 @@
 <!-- 纠删码配置窗口 -->
 <div v-else-if="window.type === 'ec-config'" class="h-full flex flex-col bg-gray-50">
   <!-- 标题栏 -->
-  <div class="px-6 py-4 border-b bg-gradient-to-r from-green-50 to-teal-50">
-    <h3 class="text-xl font-bold flex items-center gap-2">
-      <span class="text-3xl">🛡️</span>
+  <div class="panel-header">
+    <h3 class="panel-title">
+      <span class="panel-icon"><ui-icon name="shield"></ui-icon></span>
       纠删码配置
     </h3>
-    <p class="text-sm text-gray-600 mt-1">配置跨节点或单节点的纠删码保护</p>
+    <p class="panel-subtitle">配置跨节点或单节点的纠删码保护</p>
   </div>
 
   <!-- 标签页切换 -->
   <div class="flex gap-2 px-6 pt-4 border-b bg-white">
     <button @click="window.ecTab = 'cross-node'"
-      :class="window.ecTab === 'cross-node' ? 'border-b-2 border-green-500 text-green-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
+      :class="window.ecTab === 'cross-node' ? 'border-b-2 border-blue-500 text-blue-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
       class="px-4 py-2 -mb-px">
-      🌐 节点间EC
+      <ui-icon name="globe"></ui-icon> 节点间EC
     </button>
     <button @click="window.ecTab = 'single-node'"
-      :class="window.ecTab === 'single-node' ? 'border-b-2 border-green-500 text-green-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
+      :class="window.ecTab === 'single-node' ? 'border-b-2 border-blue-500 text-blue-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
       class="px-4 py-2 -mb-px">
-      💾 单节点EC
+      <ui-icon name="hard-drive"></ui-icon> 单节点EC
     </button>
 
     <button @click="window.ecTab = 'upload'"
-      :class="window.ecTab === 'upload' ? 'border-b-2 border-green-500 text-green-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
+      :class="window.ecTab === 'upload' ? 'border-b-2 border-blue-500 text-blue-600 font-semibold' : 'text-gray-500 hover:text-gray-700'"
       class="px-4 py-2 -mb-px">
-      📤 上传文件
+      <ui-icon name="upload"></ui-icon> 上传文件
     </button>
   </div>
 
   <div class="flex-1 overflow-auto p-6">
 
-    <!-- ========== 节点间EC ========== -->
+    <!-- 节点间EC -->
     <div v-if="window.ecTab === 'cross-node'">
       <!-- 已有跨节点EC配置 -->
-      <div v-if="window.crossEcConfig" class="bg-white rounded-lg shadow border p-6 mb-6">
+      <div v-if="window.crossEcConfig" class="bg-white rounded-lg border shadow-sm p-6 mb-6">
         <div class="flex justify-between items-start mb-4">
           <div>
             <h4 class="text-xl font-bold flex items-center gap-2">
-              <span class="text-green-500">✅</span> 跨节点EC已配置
+              <span class="text-green-500"><ui-icon name="ok"></ui-icon></span> 跨节点EC已配置
             </h4>
             <p class="text-sm text-gray-600 mt-1">数据分片存储在多个节点的磁盘上</p>
           </div>
           <div class="flex gap-2">
-            <button @click="openExportCrossEcDialog(window)" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm">
-  📤 导出所有文件
+            <button @click="openExportCrossEcDialog(window)" class="btn btn-primary">
+  <ui-icon name="upload"></ui-icon> 导出所有文件
 </button>
-            <button @click="deleteCrossEcConfig(window)" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">
-              🗑️ 删除配置
+            <button @click="deleteCrossEcConfig(window)" class="btn btn-danger-outline">
+              <ui-icon name="trash"></ui-icon> 删除配置
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-4 gap-4 mb-6">
-          <div class="bg-blue-50 p-4 rounded-lg text-center">
+          <div class="bg-gray-50 p-4 rounded-lg text-center">
             <div class="text-sm text-gray-600 mb-1">数据块 (K)</div>
-            <div class="text-3xl font-bold text-blue-600">{{ window.crossEcConfig.k }}</div>
+            <div class="text-3xl font-bold text-gray-900">{{ window.crossEcConfig.k }}</div>
           </div>
-          <div class="bg-purple-50 p-4 rounded-lg text-center">
+          <div class="bg-gray-50 p-4 rounded-lg text-center">
             <div class="text-sm text-gray-600 mb-1">校验块 (M)</div>
-            <div class="text-3xl font-bold text-purple-600">{{ window.crossEcConfig.m }}</div>
+            <div class="text-3xl font-bold text-gray-900">{{ window.crossEcConfig.m }}</div>
           </div>
-          <div class="bg-green-50 p-4 rounded-lg text-center">
+          <div class="bg-gray-50 p-4 rounded-lg text-center">
             <div class="text-sm text-gray-600 mb-1">参与节点</div>
-            <div class="text-3xl font-bold text-green-600">{{ window.crossEcConfig.nodes?.length || 0 }}</div>
+            <div class="text-3xl font-bold text-gray-900">{{ window.crossEcConfig.nodes?.length || 0 }}</div>
           </div>
-          <div class="bg-orange-50 p-4 rounded-lg text-center">
+          <div class="bg-gray-50 p-4 rounded-lg text-center">
             <div class="text-sm text-gray-600 mb-1">总磁盘数</div>
-            <div class="text-3xl font-bold text-orange-600">{{ window.crossEcConfig.totalDisks || 0 }}</div>
+            <div class="text-3xl font-bold text-gray-900">{{ window.crossEcConfig.totalDisks || 0 }}</div>
           </div>
         </div>
 
         <!-- 健康检查区域 -->
         <div class="border-t pt-4 mb-4">
           <div class="flex justify-between items-center mb-3">
-            <h5 class="font-semibold">🏥 健康检查</h5>
+            <h5 class="font-semibold"><ui-icon name="activity"></ui-icon> 健康检查</h5>
             <button @click="performCrossEcHealthCheck(window)"
                     :disabled="window.crossEcHealthChecking"
-                    class="px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm disabled:opacity-50">
-              {{ window.crossEcHealthChecking ? '检查中...' : '🔍 执行检查' }}
+                    class="btn btn-primary btn-sm">
+              <ui-icon v-if="!window.crossEcHealthChecking" name="search"></ui-icon> {{ window.crossEcHealthChecking ? '检查中...' : '执行检查' }}
             </button>
           </div>
 
           <!-- 健康检查结果 -->
           <div v-if="window.crossEcHealthReport" class="grid grid-cols-3 gap-3 mb-3">
-            <div class="bg-green-50 p-3 rounded-lg text-center">
+            <div class="bg-gray-50 p-3 rounded-lg text-center">
               <div class="text-xs text-green-600">健康文件</div>
-              <div class="text-2xl font-bold text-green-700">{{ window.crossEcHealthReport.healthy || 0 }}</div>
+              <div class="text-2xl font-bold text-gray-900">{{ window.crossEcHealthReport.healthy || 0 }}</div>
             </div>
-            <div class="bg-yellow-50 p-3 rounded-lg text-center">
+            <div class="bg-gray-50 p-3 rounded-lg text-center">
               <div class="text-xs text-yellow-600">风险文件</div>
-              <div class="text-2xl font-bold text-yellow-700">{{ window.crossEcHealthReport.at_risk || 0 }}</div>
+              <div class="text-2xl font-bold text-gray-900">{{ window.crossEcHealthReport.at_risk || 0 }}</div>
             </div>
             <div class="bg-red-50 p-3 rounded-lg text-center">
               <div class="text-xs text-red-600">损坏文件</div>
@@ -2557,18 +2296,18 @@
 
           <!-- 磁盘状态警告 -->
           <div v-if="getCrossEcOfflineNodes(window).length > 0" class="bg-red-50 border border-red-200 rounded-lg p-3 mb-3">
-            <p class="text-sm text-red-800 font-semibold mb-1">🔴 离线节点 ({{ getCrossEcOfflineNodes(window).length }}个)</p>
+            <p class="text-sm text-red-800 font-semibold mb-1"><ui-icon name="dot-red"></ui-icon> 离线节点 ({{ getCrossEcOfflineNodes(window).length }}个)</p>
             <p class="text-sm text-red-700">{{ getCrossEcOfflineNodes(window).map(n => n.nodeName).join(', ') }}</p>
           </div>
 
           <!-- 操作按钮 - 只有出问题时才显示 -->
           <div v-if="hasCrossEcOfflineDisks(window) || (window.crossEcHealthReport && (window.crossEcHealthReport.at_risk > 0 || window.crossEcHealthReport.corrupted > 0))"
                class="flex gap-2">
-            <button @click="openAddDiskToCrossEc(window)" class="px-3 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 text-sm">
-              ➕ 添加磁盘
+            <button @click="openAddDiskToCrossEc(window)" class="btn btn-primary btn-sm">
+              <ui-icon name="plus"></ui-icon> 添加磁盘
             </button>
-            <button @click="openRebuildShards(window)" class="px-3 py-1.5 bg-orange-500 text-white rounded hover:bg-orange-600 text-sm">
-              🔧 重建分片
+            <button @click="openRebuildShards(window)" class="btn btn-secondary btn-sm">
+              <ui-icon name="wrench"></ui-icon> 重建分片
             </button>
           </div>
         </div>
@@ -2580,7 +2319,7 @@
             <div v-for="nodeInfo in window.crossEcConfig.nodes" :key="nodeInfo.node_id || nodeInfo.nodeId"
                  class="bg-gray-50 p-4 rounded-lg border">
               <div class="flex items-center gap-2 mb-2">
-                <span class="text-xl">🖥️</span>
+                <span class="text-xl"><ui-icon name="server"></ui-icon></span>
                 <span class="font-semibold">{{ nodeInfo.nodeName }}</span>
                 <span class="text-xs text-gray-500">({{ nodeInfo.ip }})</span>
                 <span class="ml-auto text-xs px-2 py-1 rounded"
@@ -2595,13 +2334,13 @@
           'bg-green-100 text-green-700': getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'online',
           'bg-red-100 text-red-700': getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'offline',
           'bg-yellow-100 text-yellow-700': getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'missing',
-          'bg-orange-100 text-orange-700': getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'replaced',
+          'bg-yellow-100 text-yellow-800': getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'replaced',
           'bg-gray-100 text-gray-700': getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'unknown'
         }">
-    <span v-if="getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'online'">💾</span>
-    <span v-else-if="getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'missing'">⚠️</span>
-    <span v-else-if="getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'replaced'">🔄</span>
-    <span v-else>❌</span>
+    <span v-if="getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'online'"><ui-icon name="hard-drive"></ui-icon></span>
+    <span v-else-if="getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'missing'"><ui-icon name="warn"></ui-icon></span>
+    <span v-else-if="getDiskStatus(window, nodeInfo.node_id || nodeInfo.nodeId, disk) === 'replaced'"><ui-icon name="refresh"></ui-icon></span>
+    <span v-else><ui-icon name="error"></ui-icon></span>
     {{ typeof disk === 'string' ? disk : disk.mount }}
   </span>
 </div>
@@ -2612,9 +2351,9 @@
 
       <!-- 创建新的跨节点EC配置 -->
       <div v-else>
-        <div class="bg-white rounded-lg shadow border p-6 mb-6">
+        <div class="bg-white rounded-lg border shadow-sm p-6 mb-6">
           <div class="text-center mb-6">
-            <div class="text-5xl mb-3">🌐</div>
+            <div class="text-5xl mb-3"><ui-icon name="globe"></ui-icon></div>
             <h4 class="text-xl font-bold">创建跨节点纠删码</h4>
             <p class="text-gray-600 text-sm mt-1">从多个节点选择磁盘，实现跨物理机的数据保护</p>
           </div>
@@ -2626,24 +2365,24 @@
                 数据块数量 (K) <span class="text-xs text-gray-500 font-normal">原始数据分成几块</span>
               </label>
               <input v-model.number="window.crossEcForm.k" type="number" min="2" max="16"
-                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
             <div>
               <label class="block text-sm font-semibold mb-2">
                 校验块数量 (M) <span class="text-xs text-gray-500 font-normal">最多容忍几个磁盘损坏</span>
               </label>
               <input v-model.number="window.crossEcForm.m" type="number" min="1" max="8"
-                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
           </div>
 
           <div class="bg-blue-50 rounded-lg p-4 mb-6 border border-blue-200">
             <div class="flex items-center gap-2 text-blue-800">
-              <span>💡</span>
+              <span><ui-icon name="lightbulb"></ui-icon></span>
               <span class="font-semibold">需要至少 {{ window.crossEcForm.k + window.crossEcForm.m }} 个磁盘</span>
               <span class="text-sm">| 已选择 {{ countSelectedCrossDisks(window) }} 个</span>
-              <span v-if="countSelectedCrossDisks(window) >= window.crossEcForm.k + window.crossEcForm.m" class="text-green-600 ml-auto">✓ 满足要求</span>
-              <span v-else class="text-red-600 ml-auto">✗ 磁盘不足</span>
+              <span v-if="countSelectedCrossDisks(window) >= window.crossEcForm.k + window.crossEcForm.m" class="text-green-600 ml-auto"><ui-icon name="check"></ui-icon> 满足要求</span>
+              <span v-else class="text-red-600 ml-auto"><ui-icon name="x"></ui-icon> 磁盘不足</span>
             </div>
           </div>
         </div>
@@ -2652,7 +2391,7 @@
         <div class="flex gap-6">
           <!-- 左侧：节点列表 -->
           <!-- 左侧：节点列表 -->
-          <div class="w-72 bg-white rounded-lg shadow border p-4 flex-shrink-0 flex flex-col" style="max-height: 700px;">
+          <div class="w-72 bg-white rounded-lg border shadow-sm p-4 flex-shrink-0 flex flex-col" style="max-height: 700px;">
             <h4 class="font-bold text-lg mb-4">选择节点</h4>
             <div class="space-y-2 max-h-[300px] overflow-auto flex-shrink-0">
               <div v-for="node in (window.allNodes || [])" :key="node.id"
@@ -2660,7 +2399,7 @@
                 :class="window.selectedCrossEcNode?.id === node.id ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:bg-gray-50'"
                 class="p-3 border-2 rounded-lg cursor-pointer transition-all">
                 <div class="flex items-center gap-2">
-                  <span class="text-xl">🖥️</span>
+                  <span class="text-xl"><ui-icon name="server"></ui-icon></span>
                   <div class="flex-1 min-w-0">
                     <div class="font-semibold truncate">{{ node.name }}</div>
                     <div class="text-xs text-gray-500 truncate">{{ node.ip || node.address }}</div>
@@ -2694,21 +2433,21 @@
           </div>
           <!-- 右侧：磁盘选择 -->
           <div class="flex-1 min-w-0">
-            <div v-if="!window.selectedCrossEcNode" class="h-full flex items-center justify-center bg-white rounded-lg shadow border min-h-[400px]">
+            <div v-if="!window.selectedCrossEcNode" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm min-h-[400px]">
               <div class="text-center text-gray-400">
-                <div class="text-6xl mb-4">👈</div>
+                <div class="text-6xl mb-4"><ui-icon name="cursor-click"></ui-icon></div>
                 <p>请先选择一个节点查看其磁盘</p>
               </div>
             </div>
 
-            <div v-else-if="window.crossEcLoading" class="h-full flex items-center justify-center bg-white rounded-lg shadow border min-h-[400px]">
+            <div v-else-if="window.crossEcLoading" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm min-h-[400px]">
               <div class="loading"></div>
             </div>
 
-           <div v-else class="bg-white rounded-lg shadow border flex flex-col pb-6" style="max-height: 500px;">
+           <div v-else class="bg-white rounded-lg border shadow-sm flex flex-col pb-6" style="max-height: 500px;">
               <div class="flex items-center justify-between p-4 border-b flex-shrink-0">
                 <h4 class="font-bold text-lg flex items-center gap-2">
-                  <span class="text-2xl">💿</span>
+                  <span class="text-2xl"><ui-icon name="hard-drive"></ui-icon></span>
                   {{ window.selectedCrossEcNode.name }} - 选择磁盘
                 </h4>
                 <button @click="toggleAllDisksForNode(window, window.selectedCrossEcNode.id)"
@@ -2729,7 +2468,7 @@
                            class="w-5 h-5 accent-green-500">
                     <div class="flex-1">
                       <div class="flex items-center gap-2">
-                        <span class="text-2xl">💾</span>
+                        <span class="text-2xl"><ui-icon name="hard-drive"></ui-icon></span>
                         <span class="font-mono font-bold text-lg">{{ disk.mount }}</span>
                         <span v-if="disk.ec_configured" class="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs">
                           已有EC
@@ -2746,7 +2485,7 @@
                 </div>
 
                 <div v-else class="text-center text-gray-500 py-12">
-                  <div class="text-5xl mb-4">💾</div>
+                  <div class="text-5xl mb-4"><ui-icon name="hard-drive"></ui-icon></div>
                   <p>该节点暂无可用磁盘</p>
                 </div>
               </div>
@@ -2755,9 +2494,8 @@
               <div class="p-4 border-t bg-gray-50 flex-shrink-0">
                 <button @click="saveCrossEcConfig(window)"
                         :disabled="countSelectedCrossDisks(window) < window.crossEcForm.k + window.crossEcForm.m"
-                        :class="countSelectedCrossDisks(window) < window.crossEcForm.k + window.crossEcForm.m ? 'bg-gray-300 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600'"
-                        class="w-full px-8 py-3 text-white rounded-lg font-semibold text-lg whitespace-nowrap">
-                  🛡️ 创建跨节点EC
+                        class="btn btn-primary w-full px-8 py-3 text-lg whitespace-nowrap">
+                  <ui-icon name="shield"></ui-icon> 创建跨节点EC
                 </button>
               </div>
             </div>
@@ -2767,10 +2505,10 @@
       </div>
     </div>
 
-    <!-- ========== 单节点EC ========== -->
+    <!-- 单节点EC -->
     <div v-else-if="window.ecTab === 'single-node'" class="flex gap-6 h-full">
       <!-- 左侧：节点列表 -->
-      <div class="w-72 bg-white rounded-lg shadow border p-4 flex-shrink-0">
+      <div class="w-72 bg-white rounded-lg border shadow-sm p-4 flex-shrink-0">
         <h4 class="font-bold text-lg mb-4">选择节点</h4>
         <div class="space-y-2 max-h-[500px] overflow-auto">
           <div v-for="node in (window.allNodes || [])" :key="node.id"
@@ -2778,7 +2516,7 @@
             :class="window.selectedSingleEcNode?.id === node.id ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:bg-gray-50'"
             class="p-3 border-2 rounded-lg cursor-pointer transition-all">
             <div class="flex items-center gap-2">
-              <span class="text-xl">🖥️</span>
+              <span class="text-xl"><ui-icon name="server"></ui-icon></span>
               <div class="flex-1 min-w-0">
                 <div class="font-semibold truncate">{{ node.name }}</div>
                 <div class="text-xs text-gray-500 truncate">{{ node.ip || node.address }}</div>
@@ -2787,7 +2525,7 @@
             </div>
             <!-- EC状态标记 -->
             <div v-if="node.ecConfigured" class="mt-2 text-xs text-green-600 font-semibold flex items-center gap-1">
-              <span>🛡️</span> EC已配置
+              <span><ui-icon name="shield"></ui-icon></span> EC已配置
             </div>
           </div>
           <div v-if="!window.allNodes || window.allNodes.length === 0" class="text-center text-gray-500 py-8">
@@ -2798,81 +2536,77 @@
 
       <!-- 右侧：单节点EC配置 -->
       <div class="flex-1 min-w-0 overflow-auto">
-        <div v-if="!window.selectedSingleEcNode" class="h-full flex items-center justify-center bg-white rounded-lg shadow border">
+        <div v-if="!window.selectedSingleEcNode" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm">
           <div class="text-center text-gray-400">
-            <div class="text-6xl mb-4">👈</div>
+            <div class="text-6xl mb-4"><ui-icon name="cursor-click"></ui-icon></div>
             <p>请先选择一个节点配置其EC</p>
           </div>
         </div>
 
-        <div v-else-if="window.singleEcLoading" class="h-full flex items-center justify-center bg-white rounded-lg shadow border">
+        <div v-else-if="window.singleEcLoading" class="h-full flex items-center justify-center bg-white rounded-lg border shadow-sm">
           <div class="loading"></div>
         </div>
 
         <!-- 已有配置 -->
-        <div v-else-if="window.singleEcConfig" class="bg-white rounded-lg shadow border p-6">
+        <div v-else-if="window.singleEcConfig" class="bg-white rounded-lg border shadow-sm p-6">
           <div class="flex justify-between items-start mb-4">
             <div>
               <h4 class="text-xl font-bold flex items-center gap-2">
-                <span class="text-green-500">✅</span>
+                <span class="text-green-500"><ui-icon name="ok"></ui-icon></span>
                 {{ window.selectedSingleEcNode.name }} - EC已配置
               </h4>
               <p class="text-sm text-gray-600 mt-1">节点内磁盘数据保护</p>
             </div>
            <div class="flex gap-2">
-  <button @click="openExportSingleEcDialog(window)" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm">
-    📤 导出所有文件
+  <button @click="openExportSingleEcDialog(window)" class="btn btn-primary">
+    <ui-icon name="upload"></ui-icon> 导出所有文件
   </button>
-  <button @click="deleteSingleEcConfig(window)" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">
-    🗑️ 删除配置
+  <button @click="deleteSingleEcConfig(window)" class="btn btn-danger-outline">
+    <ui-icon name="trash"></ui-icon> 删除配置
   </button>
 </div>
           </div>
 
           <div class="grid grid-cols-4 gap-4 mb-6">
-            <div class="bg-blue-50 p-4 rounded-lg text-center">
+            <div class="bg-gray-50 p-4 rounded-lg text-center">
               <div class="text-sm text-gray-600 mb-1">数据块 (K)</div>
-              <div class="text-3xl font-bold text-blue-600">{{ window.singleEcConfig.k }}</div>
+              <div class="text-3xl font-bold text-gray-900">{{ window.singleEcConfig.k }}</div>
             </div>
-            <div class="bg-purple-50 p-4 rounded-lg text-center">
+            <div class="bg-gray-50 p-4 rounded-lg text-center">
               <div class="text-sm text-gray-600 mb-1">校验块 (M)</div>
-              <div class="text-3xl font-bold text-purple-600">{{ window.singleEcConfig.m }}</div>
+              <div class="text-3xl font-bold text-gray-900">{{ window.singleEcConfig.m }}</div>
             </div>
-            <div class="bg-green-50 p-4 rounded-lg text-center">
+            <div class="bg-gray-50 p-4 rounded-lg text-center">
               <div class="text-sm text-gray-600 mb-1">容错能力</div>
-              <div class="text-3xl font-bold text-green-600">{{ window.singleEcConfig.m }}</div>
+              <div class="text-3xl font-bold text-gray-900">{{ window.singleEcConfig.m }}</div>
             </div>
-            <div class="bg-orange-50 p-4 rounded-lg text-center">
+            <div class="bg-gray-50 p-4 rounded-lg text-center">
               <div class="text-sm text-gray-600 mb-1">存储开销</div>
-              <div class="text-3xl font-bold text-orange-600">
+              <div class="text-3xl font-bold text-gray-900">
                 {{ ((window.singleEcConfig.k + window.singleEcConfig.m) / window.singleEcConfig.k * 100 - 100).toFixed(0) }}%
               </div>
             </div>
           </div>
 
 
-
-
-
-
           <!-- 健康检查区域 -->
 <div class="border-t pt-4 mb-4">
   <div class="flex justify-between items-center mb-3">
-    <h5 class="font-semibold">🏥 健康检查</h5>
+    <h5 class="font-semibold"><ui-icon name="activity"></ui-icon> 健康检查</h5>
     <button @click="performSingleEcHealthCheck(window)"
             :disabled="window.singleEcHealthChecking"
-            class="px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm disabled:opacity-50">
-      {{ window.singleEcHealthChecking ? '检查中...' : '🔍 执行检查' }}
+            class="btn btn-primary btn-sm">
+      <ui-icon v-if="!window.singleEcHealthChecking" name="search"></ui-icon> {{ window.singleEcHealthChecking ? '检查中...' : '执行检查' }}
     </button>
   </div>
   <div v-if="window.singleEcHealthReport" class="grid grid-cols-3 gap-3 mb-3">
-    <div class="bg-green-50 p-3 rounded-lg text-center">
+    <div class="bg-gray-50 p-3 rounded-lg text-center">
       <div class="text-xs text-green-600">健康文件</div>
-      <div class="text-2xl font-bold text-green-700">{{ window.singleEcHealthReport.healthy || 0 }}</div>
+      <div class="text-2xl font-bold text-gray-900">{{ window.singleEcHealthReport.healthy || 0 }}</div>
     </div>
-    <div class="bg-yellow-50 p-3 rounded-lg text-center">
+    <div class="bg-gray-50 p-3 rounded-lg text-center">
       <div class="text-xs text-yellow-600">风险文件</div>
-      <div class="text-2xl font-bold text-yellow-700">{{ window.singleEcHealthReport.at_risk || 0 }}</div>
+      <div class="text-2xl font-bold text-gray-900">{{ window.singleEcHealthReport.at_risk || 0 }}</div>
     </div>
     <div class="bg-red-50 p-3 rounded-lg text-center">
       <div class="text-xs text-red-600">损坏文件</div>
@@ -2882,8 +2616,8 @@
   <div v-if="window.singleEcHealthReport && (window.singleEcHealthReport.at_risk > 0 || window.singleEcHealthReport.corrupted > 0)" class="flex gap-2">
     <button @click="rebuildSingleEcShards(window)"
         :disabled="window.singleEcRebuilding"
-        class="px-3 py-1.5 bg-orange-500 text-white rounded hover:bg-orange-600 text-sm disabled:opacity-50">
-  {{ window.singleEcRebuilding ? '重建中...' : '🔧 重建分片' }}
+        class="btn btn-primary btn-sm">
+  <ui-icon v-if="!window.singleEcRebuilding" name="wrench"></ui-icon> {{ window.singleEcRebuilding ? '重建中...' : '重建分片' }}
 </button>
   </div>
 </div>
@@ -2903,9 +2637,9 @@
        'bg-gray-50': !getSingleEcDiskStatus(window, disk)
      }">
   <span class="text-2xl">
-    {{ getSingleEcDiskStatus(window, disk) === 'online' ? '💚' :
-       (getSingleEcDiskStatus(window, disk) === 'offline' ? '🔴' :
-       (getSingleEcDiskStatus(window, disk) === 'replaced' || getSingleEcDiskStatus(window, disk) === 'empty' ? '🟡' : '💾')) }}
+    <ui-icon :name="getSingleEcDiskStatus(window, disk) === 'online' ? 'dot-green' :
+       (getSingleEcDiskStatus(window, disk) === 'offline' ? 'dot-red' :
+       (getSingleEcDiskStatus(window, disk) === 'replaced' || getSingleEcDiskStatus(window, disk) === 'empty' ? 'dot-yellow' : 'hard-drive'))"></ui-icon>
   </span>
   <div>
     <div class="font-mono text-sm">{{ disk }}</div>
@@ -2923,9 +2657,9 @@
         </div>
 
         <!-- 创建新配置 -->
-        <div v-else class="bg-white rounded-lg shadow border p-6">
+        <div v-else class="bg-white rounded-lg border shadow-sm p-6">
           <div class="text-center mb-6">
-            <div class="text-5xl mb-3">💾</div>
+            <div class="text-5xl mb-3"><ui-icon name="hard-drive"></ui-icon></div>
             <h4 class="text-xl font-bold">{{ window.selectedSingleEcNode.name }} - 配置EC保护</h4>
             <p class="text-gray-600 text-sm mt-1">为该节点内的多个磁盘配置纠删码</p>
           </div>
@@ -2935,12 +2669,12 @@
             <div>
               <label class="block text-sm font-semibold mb-2">数据块数量 (K)</label>
               <input v-model.number="window.singleEcForm.k" type="number" min="2" max="16"
-                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
             <div>
               <label class="block text-sm font-semibold mb-2">校验块数量 (M)</label>
               <input v-model.number="window.singleEcForm.m" type="number" min="1" max="8"
-                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
           </div>
 
@@ -2953,7 +2687,7 @@
               <label v-for="disk in window.singleEcNodeDisks" :key="disk.mount"
                      class="flex items-center gap-3 p-3 hover:bg-gray-50 rounded cursor-pointer">
                 <input type="checkbox" :value="disk.mount" v-model="window.singleEcForm.disks" class="w-4 h-4 accent-green-500">
-                <span class="text-xl">💾</span>
+                <span class="text-xl"><ui-icon name="hard-drive"></ui-icon></span>
                 <div class="flex-1">
                   <span class="font-mono font-semibold">{{ disk.mount }}</span>
                   <span class="text-sm text-gray-600 ml-2">
@@ -2970,7 +2704,7 @@
 
           <!-- 效果预览 -->
           <div class="bg-green-50 rounded-lg p-4 mb-6 border border-green-200">
-            <div class="font-semibold text-green-900 mb-2">💡 配置效果</div>
+            <div class="font-semibold text-green-900 mb-2"><ui-icon name="lightbulb"></ui-icon> 配置效果</div>
             <div class="grid grid-cols-2 gap-4 text-sm text-green-800">
               <div>容错能力: <strong>最多 {{ window.singleEcForm.m }} 个磁盘损坏</strong></div>
               <div>存储开销: <strong>{{ ((window.singleEcForm.k + window.singleEcForm.m) / window.singleEcForm.k * 100 - 100).toFixed(1) }}%</strong></div>
@@ -2979,8 +2713,7 @@
 
           <button @click="saveSingleEcConfig(window)"
                   :disabled="(window.singleEcForm.disks?.length || 0) < window.singleEcForm.k + window.singleEcForm.m"
-                  :class="(window.singleEcForm.disks?.length || 0) < window.singleEcForm.k + window.singleEcForm.m ? 'bg-gray-300 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600'"
-                  class="w-full py-3 text-white rounded-lg font-semibold">
+                  class="btn btn-primary w-full py-3">
             保存配置
           </button>
         </div>
@@ -2988,25 +2721,24 @@
     </div>
 
 
-
-    <!-- ========== 上传文件 ========== -->
+    <!-- 上传文件 -->
 <div v-else-if="window.ecTab === 'upload'">
-  <div class="bg-white rounded-lg shadow border p-6 mb-6">
-    <h4 class="font-bold text-lg mb-4">📤 上传文件到EC池</h4>
+  <div class="bg-white rounded-lg border shadow-sm p-6 mb-6">
+    <h4 class="font-bold text-lg mb-4"><ui-icon name="upload"></ui-icon> 上传文件到EC池</h4>
 
     <!-- 选择目标EC -->
     <div class="mb-6">
       <label class="block text-sm font-semibold mb-2">选择目标EC池</label>
-      <select v-model="window.uploadTargetEc" @change="loadEcFiles(window)" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500">
+      <select v-model="window.uploadTargetEc" @change="loadEcFiles(window)" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
         <option value="">-- 请选择 --</option>
-        <option value="cross" v-if="window.crossEcConfig">🌐 跨节点EC池 (K={{ window.crossEcConfig.k }}, M={{ window.crossEcConfig.m }})</option>
+        <option value="cross" v-if="window.crossEcConfig">跨节点EC池 (K={{ window.crossEcConfig.k }}, M={{ window.crossEcConfig.m }})</option>
         <option v-for="node in (window.allNodes || []).filter(n => n.ecConfigured)" :key="node.id" :value="node.id">
-          💾 {{ node.name }} (单节点EC)
+{{ node.name }} (单节点EC)
         </option>
       </select>
       <p v-if="!window.crossEcConfig && !(window.allNodes || []).some(n => n.ecConfigured)"
          class="text-sm text-red-500 mt-2">
-        ⚠️ 暂无可用的EC池，请先配置EC
+        <ui-icon name="warn"></ui-icon> 暂无可用的EC池，请先配置EC
       </p>
     </div>
 
@@ -3016,11 +2748,11 @@
          @dragover.prevent="window.dragOver = true"
          @dragleave.prevent="window.dragOver = false"
          @drop.prevent="handleEcFileDrop($event, window); window.dragOver = false">
-      <div class="text-6xl mb-4">{{ window.dragOver ? '📥' : '📤' }}</div>
+      <div class="text-6xl mb-4"><ui-icon :name="window.dragOver ? 'download' : 'upload'"></ui-icon></div>
       <p class="text-gray-600 mb-4">拖拽文件到此处，或点击选择文件</p>
       <input type="file" :id="'ecFileInput' + window.id" multiple class="hidden" @change="handleEcFileSelect($event, window)">
 <button @click="triggerEcFileInput(window)"
-              class="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
+              class="btn btn-primary">
         选择文件
       </button>
     </div>
@@ -3047,8 +2779,8 @@
             </div>
             <div class="text-xs text-center text-gray-500 mt-1">{{ file.progress }}%</div>
           </div>
-          <span v-if="file.status === 'success'" class="text-green-500">✓</span>
-          <span v-else-if="file.status === 'error'" class="text-red-500">✗</span>
+          <span v-if="file.status === 'success'" class="text-green-500"><ui-icon name="check"></ui-icon></span>
+          <span v-else-if="file.status === 'error'" class="text-red-500"><ui-icon name="x"></ui-icon></span>
           <button v-else @click="window.ecUploadFiles.splice(index, 1)"
                   class="text-gray-400 hover:text-red-500 text-xl">&times;</button>
         </div>
@@ -3070,25 +2802,24 @@
       <div class="mt-4 flex justify-end gap-3">
         <button @click="window.ecUploadFiles = []"
                 :disabled="window.uploadingEc"
-                class="px-4 py-2 border rounded-lg hover:bg-gray-100 disabled:opacity-50">
+                class="btn btn-secondary">
           取消
         </button>
         <button @click="startEcUpload(window)"
                 :disabled="!window.uploadTargetEc || window.uploadingEc"
-                :class="!window.uploadTargetEc || window.uploadingEc ? 'bg-gray-300 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600'"
-                class="px-8 py-2 text-white rounded-lg font-semibold">
-          {{ window.uploadingEc ? '上传中...' : '🚀 开始上传' }}
+                class="btn btn-primary px-8">
+          <ui-icon v-if="!window.uploadingEc" name="upload"></ui-icon> {{ window.uploadingEc ? '上传中...' : '开始上传' }}
         </button>
       </div>
     </div>
   </div>
 
   <!-- 已上传文件列表 -->
-  <div class="bg-white rounded-lg shadow border p-6">
+  <div class="bg-white rounded-lg border shadow-sm p-6">
     <div class="flex justify-between items-center mb-4">
-      <h4 class="font-bold text-lg">📁 EC池文件列表</h4>
-      <button @click="loadEcFiles(window)" class="px-3 py-1 text-sm bg-gray-100 rounded hover:bg-gray-200">
-        🔄 刷新
+      <h4 class="font-bold text-lg"><ui-icon name="folder"></ui-icon> EC池文件列表</h4>
+      <button @click="loadEcFiles(window)" class="btn btn-secondary btn-sm">
+        <ui-icon name="refresh"></ui-icon> 刷新
       </button>
     </div>
 
@@ -3113,7 +2844,7 @@
     </div>
 
     <div v-else class="text-center py-8 text-gray-500">
-      <div class="text-4xl mb-2">📭</div>
+      <div class="text-4xl mb-2"><ui-icon name="inbox"></ui-icon></div>
       <p>暂无文件</p>
     </div>
   </div>
@@ -3123,9 +2854,9 @@
 
 
 <!-- 替换磁盘对话框 -->
-<div v-if="window.showAddCrossEcDiskDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-lg shadow-xl w-[550px] p-6">
-    <h3 class="text-lg font-bold mb-4">🔄 替换离线磁盘</h3>
+<div v-if="window.showAddCrossEcDiskDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+  <div class="dialog w-[550px] p-6">
+    <h3 class="dialog-title mb-4"><ui-icon name="refresh"></ui-icon> 替换离线磁盘</h3>
 
     <!-- 第一步：选择要替换的离线磁盘 -->
     <div class="mb-4">
@@ -3136,7 +2867,7 @@
                  class="flex items-center gap-2 p-2 hover:bg-gray-100 cursor-pointer rounded"
                  :class="window.replaceDiskForm.oldDisk === disk ? 'bg-red-50 border border-red-300' : ''">
             <input type="radio" :value="disk" v-model="window.replaceDiskForm.oldDisk" name="oldDisk">
-            <span class="text-red-500">❌</span>
+            <span class="text-red-500"><ui-icon name="error"></ui-icon></span>
             <span>{{ disk.nodeName || disk.node_id }} - {{ disk.disk }}</span>
           </label>
         </div>
@@ -3167,7 +2898,7 @@
                  class="flex items-center gap-2 p-2 hover:bg-gray-50 cursor-pointer rounded"
                  :class="window.replaceDiskForm.newDisk === (disk.mount || disk.drive) ? 'bg-green-50 border border-green-300' : ''">
             <input type="radio" :value="disk.mount || disk.drive" v-model="window.replaceDiskForm.newDisk" name="newDisk">
-            <span class="text-green-500">💾</span>
+            <span class="text-green-500"><ui-icon name="hard-drive"></ui-icon></span>
             <span>{{ disk.mount || disk.drive }}</span>
             <span class="text-xs text-gray-500 ml-auto">{{ disk.free_gb || disk.free }} GB 可用</span>
           </label>
@@ -3179,25 +2910,25 @@
     </div>
 
     <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 text-sm">
-      <p>💡 替换后需要执行"重建分片"，将数据恢复到新磁盘上。</p>
+      <p><ui-icon name="lightbulb"></ui-icon> 替换后需要执行"重建分片"，将数据恢复到新磁盘上。</p>
     </div>
 
     <div class="flex justify-end gap-2">
-      <button @click="window.showAddCrossEcDiskDialog = false" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+      <button @click="window.showAddCrossEcDiskDialog = false" class="btn btn-secondary">取消</button>
       <button @click="confirmReplaceDisk(window)"
               :disabled="!window.replaceDiskForm.oldDisk || !window.replaceDiskForm.newNodeId || !window.replaceDiskForm.newDisk"
-              class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50">
-        🔄 确认替换
+              class="btn btn-primary">
+        <ui-icon name="refresh"></ui-icon> 确认替换
       </button>
     </div>
   </div>
 </div>
 
 <!-- 重建分片对话框 -->
-<div v-if="window.showRebuildShardsDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-lg shadow-xl w-[600px] max-h-[80vh] flex flex-col">
+<div v-if="window.showRebuildShardsDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+  <div class="dialog w-[600px] max-h-[80vh] flex flex-col">
     <div class="p-6 border-b">
-      <h3 class="text-lg font-bold">🔧 重建分片</h3>
+      <h3 class="text-lg font-bold"><ui-icon name="wrench"></ui-icon> 重建分片</h3>
       <p class="text-sm text-gray-600 mt-1">当磁盘丢失或损坏时，可通过冗余数据重建丢失的分片</p>
     </div>
 
@@ -3207,18 +2938,18 @@
         <label class="block text-sm font-semibold mb-2">重建模式</label>
         <div class="space-y-2">
           <label class="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50"
-                 :class="window.rebuildForm.mode === 'auto' ? 'border-orange-500 bg-orange-50' : ''">
+                 :class="window.rebuildForm.mode === 'auto' ? 'border-yellow-500 bg-yellow-50' : ''">
             <input type="radio" v-model="window.rebuildForm.mode" value="auto">
             <div>
-              <div class="font-medium">🔍 自动检测</div>
+              <div class="font-medium"><ui-icon name="search"></ui-icon> 自动检测</div>
               <div class="text-xs text-gray-500">自动扫描并重建所有丢失的分片</div>
             </div>
           </label>
           <label class="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50"
-                 :class="window.rebuildForm.mode === 'manual' ? 'border-orange-500 bg-orange-50' : ''">
+                 :class="window.rebuildForm.mode === 'manual' ? 'border-yellow-500 bg-yellow-50' : ''">
             <input type="radio" v-model="window.rebuildForm.mode" value="manual">
             <div>
-              <div class="font-medium">📋 手动选择</div>
+              <div class="font-medium"><ui-icon name="clipboard"></ui-icon> 手动选择</div>
               <div class="text-xs text-gray-500">手动选择需要重建的文件</div>
             </div>
           </label>
@@ -3229,7 +2960,7 @@
       <div v-if="window.rebuildForm.mode === 'auto'" class="mb-6">
         <div class="flex items-center justify-between mb-2">
           <label class="text-sm font-semibold">检测结果</label>
-          <button @click="detectLostShards(window)" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
+          <button @click="detectLostShards(window)" class="btn btn-primary btn-sm">
             {{ window.detectingShards ? '检测中...' : '开始检测' }}
           </button>
         </div>
@@ -3237,7 +2968,7 @@
           <div v-if="window.lostShards?.length > 0">
             <div v-for="shard in window.lostShards" :key="shard.filename"
                  class="flex items-center gap-2 py-2 border-b last:border-b-0">
-              <span class="text-red-500">⚠️</span>
+              <span class="text-red-500"><ui-icon name="warn"></ui-icon></span>
               <span class="flex-1 truncate">{{ shard.filename }}</span>
               <span class="text-xs text-gray-500">丢失 {{ shard.lost_count }} 个分片</span>
             </div>
@@ -3265,7 +2996,6 @@
       </div>
 
 
-
       <!-- 进度显示 -->
       <div v-if="window.rebuildProgress?.show" class="bg-gray-100 rounded-lg p-4">
         <div class="flex justify-between text-sm mb-2">
@@ -3273,27 +3003,27 @@
           <span>{{ window.rebuildProgress.current }}/{{ window.rebuildProgress.total }}</span>
         </div>
         <div class="w-full bg-gray-300 rounded-full h-2">
-          <div class="bg-orange-500 h-2 rounded-full transition-all"
+          <div class="bg-yellow-500 h-2 rounded-full transition-all"
                :style="{ width: (window.rebuildProgress.current / window.rebuildProgress.total * 100) + '%' }"></div>
         </div>
       </div>
     </div>
 
-    <div class="flex justify-end gap-2 p-6 border-t">
-      <button @click="window.showRebuildShardsDialog = false" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+    <div class="dialog-footer">
+      <button @click="window.showRebuildShardsDialog = false" class="btn btn-secondary">取消</button>
       <button @click="executeRebuildShards(window)"
               :disabled="window.rebuildProgress?.show"
-              class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:opacity-50">
-        🔧 开始重建
+              class="btn btn-primary">
+        <ui-icon name="wrench"></ui-icon> 开始重建
       </button>
     </div>
   </div>
 </div>
 
   <!-- 导出文件对话框 -->
-<div v-if="window.showExportCrossEcDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-lg shadow-xl w-[500px] p-6">
-    <h3 class="text-lg font-bold mb-4">📤 导出EC池文件</h3>
+<div v-if="window.showExportCrossEcDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+  <div class="dialog w-[500px] p-6">
+    <h3 class="dialog-title mb-4"><ui-icon name="upload"></ui-icon> 导出EC池文件</h3>
 
     <div class="mb-4">
       <label class="block text-sm font-semibold mb-2">选择目标节点</label>
@@ -3315,7 +3045,7 @@
                  class="flex items-center gap-2 p-2 hover:bg-gray-50 cursor-pointer"
                  :class="window.exportForm.selectedDisk === (disk.mount || disk.drive) ? 'bg-blue-50 border border-blue-300 rounded' : ''">
             <input type="radio" :value="disk.mount || disk.drive" v-model="window.exportForm.selectedDisk">
-            <span>💾 {{ disk.mount || disk.drive }}</span>
+            <span><ui-icon name="hard-drive"></ui-icon> {{ disk.mount || disk.drive }}</span>
             <span class="text-xs text-gray-500 ml-auto">{{ disk.free_gb || disk.free }} GB 可用</span>
           </label>
         </div>
@@ -3333,7 +3063,7 @@
     </div>
 
     <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 text-sm">
-      <p>📁 EC池中共有 <strong>{{ window.exportFileCount || 0 }}</strong> 个文件待导出</p>
+      <p><ui-icon name="folder"></ui-icon> EC池中共有 <strong>{{ window.exportFileCount || 0 }}</strong> 个文件待导出</p>
     </div>
 
     <!-- 导出进度 -->
@@ -3349,10 +3079,10 @@
     </div>
 
     <div class="flex justify-end gap-2">
-      <button @click="window.showExportCrossEcDialog = false" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+      <button @click="window.showExportCrossEcDialog = false" class="btn btn-secondary">取消</button>
       <button @click="executeExportCrossEcFiles(window)"
               :disabled="!window.exportForm.selectedNode || !window.exportForm.selectedDisk || window.exportProgress?.show"
-              class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50">
+              class="btn btn-primary">
         开始导出
       </button>
     </div>
@@ -3362,9 +3092,9 @@
 
 
         <!-- 单节点EC导出对话框 -->
-<div v-if="window.showExportSingleEcDialog" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-lg shadow-xl w-[500px] p-6">
-    <h3 class="text-lg font-bold mb-4">📤 导出单节点EC文件</h3>
+<div v-if="window.showExportSingleEcDialog" class="fixed inset-0 flex items-center justify-center z-50 dialog-mask">
+  <div class="dialog w-[500px] p-6">
+    <h3 class="dialog-title mb-4"><ui-icon name="upload"></ui-icon> 导出单节点EC文件</h3>
     <p class="text-sm text-gray-600 mb-4">从 {{ window.selectedSingleEcNode?.name }} 节点导出</p>
     <div class="mb-4">
       <label class="block text-sm font-semibold mb-2">选择目标磁盘（非EC磁盘）</label>
@@ -3374,7 +3104,7 @@
                  class="flex items-center gap-2 p-2 hover:bg-gray-50 cursor-pointer"
                  :class="window.singleExportForm.selectedDisk === (disk.mount || disk.drive) ? 'bg-blue-50 border border-blue-300 rounded' : ''">
             <input type="radio" :value="disk.mount || disk.drive" v-model="window.singleExportForm.selectedDisk">
-            <span>💾 {{ disk.mount || disk.drive }}</span>
+            <span><ui-icon name="hard-drive"></ui-icon> {{ disk.mount || disk.drive }}</span>
             <span class="text-xs text-gray-500 ml-auto">{{ disk.free_gb || disk.free }} GB 可用</span>
           </label>
         </div>
@@ -3386,7 +3116,7 @@
       <input v-model="window.singleExportForm.exportPath" type="text" placeholder="ec_export" class="w-full px-4 py-2 border rounded-lg">
     </div>
     <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 text-sm">
-      <p>📁 共 <strong>{{ window.singleExportFileCount || 0 }}</strong> 个文件</p>
+      <p><ui-icon name="folder"></ui-icon> 共 <strong>{{ window.singleExportFileCount || 0 }}</strong> 个文件</p>
     </div>
     <div v-if="window.singleExportProgress?.show" class="bg-gray-100 rounded-lg p-4 mb-4">
       <div class="flex justify-between text-sm mb-2">
@@ -3398,81 +3128,71 @@
       </div>
     </div>
     <div class="flex justify-end gap-2">
-      <button @click="window.showExportSingleEcDialog = false" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">取消</button>
+      <button @click="window.showExportSingleEcDialog = false" class="btn btn-secondary">取消</button>
       <button @click="executeExportSingleEcFiles(window)" :disabled="!window.singleExportForm.selectedDisk || window.singleExportProgress?.show"
-              class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50">开始导出</button>
+              class="btn btn-primary">开始导出</button>
     </div>
   </div>
 </div>
           <!-- 系统监控窗口 -->
 <div v-if="window.type === 'system-monitor'" class="h-full flex flex-col">
   <div v-if="window.monitorView === 'overview'" class="h-full flex flex-col">
-  <div class="px-6 py-5 border-b bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900">
-    <h3 class="text-2xl font-bold flex items-center gap-3 text-white">
-      <span class="w-10 h-10 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">📊</span>
+  <div class="panel-header">
+    <h3 class="panel-title">
+      <span class="panel-icon"><ui-icon name="chart-bar"></ui-icon></span>
       系统监控总览
     </h3>
-    <p class="text-sm text-slate-400 mt-2 ml-13">选择一个节点查看详细硬件信息</p>
+    <p class="panel-subtitle">选择一个节点查看详细硬件信息</p>
   </div>
-  <div class="flex-1 overflow-auto p-6 bg-gradient-to-br from-slate-100 to-slate-200">
+  <div class="flex-1 overflow-auto p-6 bg-gray-50">
     <div v-if="window.loading" class="flex justify-center items-center h-full">
       <div class="loading"></div> <span class="ml-2 text-gray-600">正在加载节点...</span>
     </div>
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <div v-for="node in window.nodes" :key="node.id"
            @click="selectNodeForMonitor(window, node)"
-           class="group relative bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden cursor-pointer hover:shadow-2xl hover:border-emerald-400 hover:-translate-y-1 transition-all duration-300">
-        <div class="h-1.5 w-full bg-gradient-to-r from-emerald-400 via-cyan-500 to-blue-500"></div>
-        <div class="p-6">
-          <div class="flex justify-between items-center mb-5">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                <span class="text-2xl">🖥️</span>
-              </div>
-              <div>
-                <h4 class="font-bold text-lg text-slate-800">{{ node.name }}</h4>
-                <span class="inline-flex items-center gap-1 text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                  在线
-                </span>
-              </div>
+           class="group bg-white rounded-xl border border-gray-200 p-5 cursor-pointer hover:border-blue-400 hover:shadow-md transition">
+        <div class="flex justify-between items-center mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+              <ui-icon name="server"></ui-icon>
             </div>
-            <div class="text-slate-400 group-hover:text-emerald-500 transition-colors">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-              </svg>
-            </div>
-          </div>
-          <div class="mb-5">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
-                <span>💾</span> 磁盘容量
-              </span>
-              <span class="text-xs font-bold" :class="node.disk_usage > 80 ? 'text-red-500' : 'text-slate-700'">
-                {{ node.disk_usage.toFixed(1) }}%
+            <div>
+              <h4 class="font-semibold text-gray-900">{{ node.name }}</h4>
+              <span class="inline-flex items-center gap-1 text-xs text-green-700 bg-green-50 px-2 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                在线
               </span>
             </div>
-            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-              <div class="h-2.5 rounded-full transition-all duration-500"
-                   :class="node.disk_usage > 80 ? 'bg-gradient-to-r from-red-400 to-red-500' : 'bg-gradient-to-r from-emerald-400 to-cyan-500'"
-                   :style="{ width: node.disk_usage + '%' }">
-              </div>
-            </div>
-            <div class="text-xs text-slate-400 mt-1.5 text-right">
-              {{ node.used_storage.toFixed(1) }} / {{ node.total_storage.toFixed(1) }} GB
-            </div>
           </div>
-          <div class="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl">
-            <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
-              <span>🌡️</span> CPU 温度
+          <div class="text-gray-400 group-hover:text-blue-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="mb-4">
+          <div class="flex justify-between items-center">
+            <span class="stat-label flex items-center gap-1"><ui-icon name="hard-drive"></ui-icon> 磁盘容量</span>
+            <span class="text-xs font-semibold" :class="node.disk_usage > 80 ? 'text-red-600' : 'text-gray-700'">
+              {{ node.disk_usage.toFixed(1) }}%
             </span>
-            <div class="flex items-center gap-1">
-              <span class="text-2xl font-bold"
-                    :class="node.cpu_temp > 75 ? 'text-red-500' : node.cpu_temp > 60 ? 'text-orange-500' : 'text-emerald-500'">
-                {{ node.cpu_temp.toFixed(1) }}
-              </span>
-              <span class="text-sm text-slate-400">°C</span>
-            </div>
+          </div>
+          <div class="meter">
+            <div class="meter-fill" :class="{ danger: node.disk_usage > 80 }" :style="{ width: node.disk_usage + '%' }"></div>
+          </div>
+          <div class="text-xs text-gray-400 mt-1.5 text-right">
+            {{ node.used_storage.toFixed(1) }} / {{ node.total_storage.toFixed(1) }} GB
+          </div>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50">
+          <span class="stat-label flex items-center gap-1"><ui-icon name="thermometer"></ui-icon> CPU 温度</span>
+          <div class="flex items-baseline gap-1">
+            <span class="text-xl font-semibold"
+                  :class="node.cpu_temp > 75 ? 'text-red-600' : node.cpu_temp > 60 ? 'text-yellow-600' : 'text-green-600'">
+              {{ node.cpu_temp.toFixed(1) }}
+            </span>
+            <span class="text-sm text-gray-400">°C</span>
           </div>
         </div>
       </div>
@@ -3481,15 +3201,15 @@
 </div>
 
   <div v-else-if="window.monitorView === 'detail'" class="h-full flex flex-col">
-  <div class="px-6 py-4 border-b bg-gradient-to-r from-green-50 to-teal-50 flex justify-between items-center">
+  <div class="panel-header flex justify-between items-center">
     <div>
-      <h3 class="text-xl font-bold flex items-center gap-2">
-        <span class="text-3xl">🖥️</span>
+      <h3 class="panel-title">
+        <span class="panel-icon"><ui-icon name="server"></ui-icon></span>
         {{ window.title }}
       </h3>
-      <p class="text-sm text-gray-600 mt-1">实时监控系统硬件状态</p>
+      <p class="panel-subtitle">实时监控系统硬件状态</p>
     </div>
-    <button @click="returnToMonitorOverview(window)" class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 transition">
+    <button @click="returnToMonitorOverview(window)" class="btn btn-secondary">
       &lt; 返回总览
     </button>
   </div>
@@ -3499,9 +3219,9 @@
   <div v-else-if="window.selectedNodeStats" class="flex-1 overflow-auto p-6 bg-gray-50">
    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
   <!-- CPU信息 -->
-  <div class="bg-white rounded-lg shadow border p-4">
+  <div class="bg-white rounded-lg border shadow-sm p-4">
     <h4 class="font-semibold mb-4 text-lg flex items-center gap-2">
-      <span class="text-2xl">💻</span> CPU
+      <span class="text-2xl"><ui-icon name="chip"></ui-icon></span> CPU
     </h4>
     <div class="space-y-2 text-sm">
       <div class="flex justify-between">
@@ -3520,9 +3240,9 @@
   </div>
 
   <!-- 风扇转速 -->
-  <div class="bg-white rounded-lg shadow border p-4">
+  <div class="bg-white rounded-lg border shadow-sm p-4">
     <h4 class="font-semibold mb-4 text-lg flex items-center gap-2">
-      <span class="text-2xl">💨</span> 风扇转速
+      <span class="text-2xl"><ui-icon name="wind"></ui-icon></span> 风扇转速
     </h4>
     <div class="space-y-2 text-sm">
   <div class="flex justify-between">
@@ -3533,12 +3253,12 @@
   </div>
 
   <!-- 内存和网络带宽 - 合并为一个卡片 -->
-<div class="bg-white rounded-lg shadow border p-4">
+<div class="bg-white rounded-lg border shadow-sm p-4">
   <div class="space-y-3">
     <!-- 内存 - 第一行 -->
     <div class="flex items-center justify-between">
       <h4 class="font-semibold text-sm flex items-center gap-2">
-        <span class="text-xl">🧠</span> 内存
+        <span class="text-xl"><ui-icon name="memory"></ui-icon></span> 内存
       </h4>
       <span class="font-bold text-sm">{{ window.selectedNodeStats.memory_percent ?? '--' }}%</span>
     </div>
@@ -3549,7 +3269,7 @@
     <!-- 网络带宽 - 第二行 -->
     <div>
       <h4 class="font-semibold text-sm flex items-center gap-2 mb-2">
-        <span class="text-xl">🌐</span> 网络带宽
+        <span class="text-xl"><ui-icon name="globe"></ui-icon></span> 网络带宽
       </h4>
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div class="flex justify-between">
@@ -3566,9 +3286,9 @@
 </div>
 
  <!-- 硬盘 -->
-<div class="bg-white rounded-lg shadow border p-4">
+<div class="bg-white rounded-lg border shadow-sm p-4">
   <h4 class="font-semibold mb-4 text-lg flex items-center gap-2">
-    <span class="text-2xl">💾</span> 硬盘
+    <span class="text-2xl"><ui-icon name="hard-drive"></ui-icon></span> 硬盘
   </h4>
   <div class="space-y-2 text-sm">
     <!-- 温度信息 - 使用备用方案 -->
@@ -3604,7 +3324,7 @@
 
      <div class="taskbar">
   <div class="taskbar-item" @click.stop="toggleStartMenu">
-    <span class="text-xl">🚀</span>
+    <span class="text-xl"><ui-icon name="view-grid"></ui-icon></span>
     <span class="ml-2 font-semibold">NAS Center</span>
   </div>
 
@@ -3612,13 +3332,13 @@
         :key="window.id"
         @click="focusWindow(window.id)"
         :class="['taskbar-item', { active: window.zIndex === maxZIndex }]">
-    <span>{{ window.icon }}</span>
+    <span><ui-icon :name="window.icon"></ui-icon></span>
     <span class="ml-2">{{ window.title }}</span>
   </div>
 
   <div class="ml-auto flex items-center gap-4 text-white text-sm">
 
-    <span>⏰ {{ currentTime }}</span>
+    <span><ui-icon name="clock"></ui-icon> {{ currentTime }}</span>
 
     <div v-if="showStartMenu" class="start-menu">
       <div class="start-menu-header">
@@ -3627,10 +3347,9 @@
             <div class="text-xl font-bold">NAS Center</div>
             <div class="text-sm opacity-90 mt-1">主控管理中心</div>
           </div>
-          <div class="text-3xl">🚀</div>
+          <div class="text-3xl"><ui-icon name="server"></ui-icon></div>
         </div>
       </div>
-
 
 
       <div class="h-px bg-white/10 my-2"></div>
@@ -3640,7 +3359,7 @@
         </div>
 
         <div class="start-menu-item" @click="openUserProfile(); showStartMenu = false">
-          <span class="text-xl">👤</span>
+          <span class="text-xl"><ui-icon name="user"></ui-icon></span>
           <div class="flex-1">
             <div class="font-semibold">个人信息</div>
             <div class="text-xs opacity-70">{{ currentUser?.email || '无邮箱' }}</div>
@@ -3648,23 +3367,22 @@
         </div>
 
         <div class="start-menu-item" @click="openChangePassword(); showStartMenu = false">
-          <span class="text-xl">🔑</span>
+          <span class="text-xl"><ui-icon name="key"></ui-icon></span>
           <div class="flex-1">
             <div class="font-semibold">修改密码</div>
           </div>
         </div>
 
 
-
         <div v-if="currentUser?.role === 'admin'" class="start-menu-item" @click="openUserManagement(); showStartMenu = false">
-          <span class="text-xl">👥</span>
+          <span class="text-xl"><ui-icon name="users"></ui-icon></span>
           <div class="flex-1">
             <div class="font-semibold">用户管理</div>
           </div>
         </div>
 
         <div v-if="currentUser?.role === 'admin'" class="start-menu-item" @click="openSecretDialog(); showStartMenu = false">
-          <span class="text-xl">🛡️</span>
+          <span class="text-xl"><ui-icon name="shield"></ui-icon></span>
           <div class="flex-1">
             <div class="font-semibold">通信密钥设置</div>
             <div class="text-xs opacity-70">NAS_SHARED_SECRET</div>
@@ -3672,7 +3390,7 @@
         </div>
 
         <div class="start-menu-item" @click="logout(); showStartMenu = false">
-          <span class="text-xl">🚪</span>
+          <span class="text-xl"><ui-icon name="logout"></ui-icon></span>
           <div class="flex-1">
             <div class="font-semibold" style="color: #f87171;">退出登录</div>
           </div>
@@ -3682,19 +3400,19 @@
 
       <div class="start-menu-section">
         <div class="start-menu-item" @click="openBackgroundDialog()">
-          <span class="text-xl">🖼️</span>
+          <span class="text-xl"><ui-icon name="photograph"></ui-icon></span>
           <span>更换壁纸</span>
         </div>
         <div class="start-menu-item" @click="openAboutDialog()">
-          <span class="text-xl">ℹ️</span>
+          <span class="text-xl"><ui-icon name="info"></ui-icon></span>
           <span>关于系统</span>
         </div>
         <div class="start-menu-item" @click="openSyncClientDialog">
-  <span class="text-xl">🔄</span>
+  <span class="text-xl"><ui-icon name="refresh"></ui-icon></span>
   <span>客户端同步</span>
 </div>
         <div class="start-menu-item" @click="openHelpDialog()">
-          <span class="text-xl">❓</span>
+          <span class="text-xl"><ui-icon name="help"></ui-icon></span>
           <span>帮助文档</span>
         </div>
       </div>
@@ -3705,17 +3423,15 @@
 
    <!-- 节点分组对话框 -->
    <div v-if="showGroupDialog"
-        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+        class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
         @click.self="closeGroupDialog()">
-     <div class="bg-white rounded-lg shadow-xl w-[600px] max-h-[80vh] flex flex-col">
+     <div class="dialog w-[600px] max-h-[80vh] flex flex-col">
        <!-- 对话框标题 -->
-       <div class="flex justify-between items-center p-6 border-b">
-         <h3 class="text-xl font-bold">
+       <div class="dialog-header">
+         <h3 class="dialog-title">
            {{ groupDialogMode === 'create' ? '创建节点分组' : '编辑节点分组' }}
          </h3>
-         <button @click="closeGroupDialog()" class="text-gray-500 hover:text-gray-700 text-2xl">
-           ×
-         </button>
+         <button @click="closeGroupDialog()" class="dialog-close"><ui-icon name="x"></ui-icon></button>
        </div>
 
        <!-- 对话框内容 -->
@@ -3724,12 +3440,12 @@
          <div class="mb-4">
            <label class="block text-sm font-semibold mb-2">图标</label>
            <div class="flex gap-2">
-             <button v-for="icon in ['📁', '📂', '🗂️', '📦', '🏢', '🏠', '🌐', '☁️', '💾', '🖥️']"
+             <button v-for="icon in ['folder', 'folder-open', 'collection', 'cube', 'office-building', 'home', 'globe', 'cloud', 'hard-drive', 'server']"
                      :key="icon"
                      @click="groupForm.icon = icon"
                      :class="groupForm.icon === icon ? 'bg-blue-500 text-white' : 'bg-gray-100 hover:bg-gray-200'"
                      class="w-12 h-12 rounded-lg text-2xl flex items-center justify-center transition">
-               {{ icon }}
+               <ui-icon :name="icon"></ui-icon>
              </button>
            </div>
          </div>
@@ -3762,7 +3478,7 @@
                       :value="node.id"
                       v-model="groupForm.nodes"
                       class="w-4 h-4">
-               <span class="text-2xl">🖥️</span>
+               <span class="text-2xl"><ui-icon name="server"></ui-icon></span>
                <div class="flex-1">
                  <div class="font-semibold text-sm">{{ node.name }}</div>
                  <div class="text-xs text-gray-600">{{ node.ip }}:{{ node.port }}</div>
@@ -3776,13 +3492,13 @@
        </div>
 
        <!-- 对话框按钮 -->
-       <div class="flex justify-end gap-3 p-6 border-t">
+       <div class="dialog-footer">
          <button @click="closeGroupDialog()"
-                 class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                 class="btn btn-secondary">
            取消
          </button>
          <button @click="saveNodeGroup()"
-                 class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+                 class="btn btn-primary">
            {{ groupDialogMode === 'create' ? '创建' : '保存' }}
          </button>
        </div>
@@ -3791,17 +3507,15 @@
 
    <!-- 用户节点访问权限详细编辑对话框 -->
 <div v-if="showUserAccessDialog"
-     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+     class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
      @click.self="closeUserAccessDialog()">
-  <div class="bg-white rounded-lg shadow-xl w-[700px] max-h-[80vh] flex flex-col">
+  <div class="dialog w-[700px] max-h-[80vh] flex flex-col">
     <!-- 对话框标题 -->
-    <div class="flex justify-between items-center p-6 border-b">
-      <h3 class="text-xl font-bold">
+    <div class="dialog-header">
+      <h3 class="dialog-title">
         编辑节点访问权限 - {{ currentEditUser?.username }}
       </h3>
-      <button @click="closeUserAccessDialog()" class="text-gray-500 hover:text-gray-700 text-2xl">
-        ×
-      </button>
+      <button @click="closeUserAccessDialog()" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
 
     <!-- 对话框内容 -->
@@ -3817,7 +3531,7 @@
                    value="all"
                    class="w-4 h-4">
             <div class="flex-1">
-              <div class="font-semibold">✓ 所有节点</div>
+              <div class="font-semibold"><ui-icon name="check"></ui-icon> 所有节点</div>
               <div class="text-xs text-gray-600">用户可以访问所有节点</div>
             </div>
           </label>
@@ -3829,7 +3543,7 @@
                    value="groups"
                    class="w-4 h-4">
             <div class="flex-1">
-              <div class="font-semibold">📁 按分组访问</div>
+              <div class="font-semibold"><ui-icon name="folder"></ui-icon> 按分组访问</div>
               <div class="text-xs text-gray-600">用户只能访问指定分组中的节点</div>
             </div>
           </label>
@@ -3841,7 +3555,7 @@
                    value="custom"
                    class="w-4 h-4">
             <div class="flex-1">
-              <div class="font-semibold">🎯 自定义节点</div>
+              <div class="font-semibold"><ui-icon name="target"></ui-icon> 自定义节点</div>
               <div class="text-xs text-gray-600">手动选择用户可以访问的节点</div>
             </div>
           </label>
@@ -3859,7 +3573,7 @@
                    :value="group.id"
                    v-model="userAccessForm.allowed_groups"
                    class="w-4 h-4">
-            <span class="text-2xl">{{ group.icon }}</span>
+            <span class="text-2xl"><ui-icon :name="group.icon"></ui-icon></span>
             <div class="flex-1">
               <div class="font-semibold text-sm">{{ group.name }}</div>
               <div class="text-xs text-gray-600">
@@ -3886,7 +3600,7 @@
                    :value="node.id"
                    v-model="userAccessForm.allowed_nodes"
                    class="w-4 h-4">
-            <span class="text-2xl">🖥️</span>
+            <span class="text-2xl"><ui-icon name="server"></ui-icon></span>
             <div class="flex-1">
               <div class="font-semibold text-sm">{{ node.name }}</div>
               <div class="text-xs text-gray-600">{{ node.ip }}:{{ node.port }}</div>
@@ -3914,7 +3628,7 @@
                      :value="node.id"
                      v-model="userAccessForm.denied_nodes"
                      class="w-4 h-4">
-              <span class="text-2xl">🖥️</span>
+              <span class="text-2xl"><ui-icon name="server"></ui-icon></span>
               <div class="flex-1">
                 <div class="font-semibold text-sm">{{ node.name }}</div>
                 <div class="text-xs text-gray-600">{{ node.ip }}:{{ node.port }}</div>
@@ -3926,13 +3640,13 @@
     </div>
 
     <!-- 对话框按钮 -->
-    <div class="flex justify-end gap-3 p-6 border-t">
+    <div class="dialog-footer">
       <button @click="closeUserAccessDialog()"
-              class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+              class="btn btn-secondary">
         取消
       </button>
       <button @click="saveUserNodeAccess()"
-              class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+              class="btn btn-primary">
         保存
       </button>
     </div>
@@ -3942,12 +3656,12 @@
     <!-- 背景图片设置对话框 -->
 <!-- 背景图片设置对话框 -->
 <div v-if="showBackgroundDialog"
-     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+     class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
      @click.self="showBackgroundDialog = false">
-  <div class="bg-white rounded-xl shadow-2xl w-[500px] overflow-hidden">
-    <div class="bg-gray-100 px-4 py-3 flex justify-between items-center border-b">
-      <span class="font-semibold">🖼️ 更换桌面背景</span>
-      <button @click="showBackgroundDialog = false" class="text-gray-500 hover:text-gray-700 text-xl">&times;</button>
+  <div class="dialog w-[500px] overflow-hidden">
+    <div class="dialog-header">
+      <span class="dialog-title"><ui-icon name="photograph"></ui-icon> 更换桌面背景</span>
+      <button @click="showBackgroundDialog = false" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
     <div class="p-4">
       <div class="mb-4">
@@ -3969,12 +3683,12 @@
       <div class="border-t pt-4">
         <div class="text-sm text-gray-600 mb-2">上传自定义图片</div>
         <div class="flex gap-2">
-          <label class="flex-1 px-4 py-2 bg-gray-100 border border-dashed border-gray-300 rounded-lg text-sm text-center cursor-pointer hover:bg-gray-200">
-            <span>📷 选择图片文件</span>
+          <label class="btn btn-secondary flex-1 border-dashed text-center">
+            <span><ui-icon name="camera"></ui-icon> 选择图片文件</span>
             <input type="file" accept="image/*" @change="handleBackgroundFile" class="hidden">
           </label>
           <button @click="resetBackground()"
-                  class="px-4 py-2 bg-gray-500 text-white rounded-lg text-sm hover:bg-gray-600">
+                  class="btn btn-secondary">
             恢复默认
           </button>
         </div>
@@ -3985,15 +3699,15 @@
 
     <!-- 关于系统对话框 -->
 <div v-if="showAboutDialog"
-     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+     class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
      @click.self="showAboutDialog = false">
-  <div class="bg-white rounded-lg shadow-xl w-[450px]">
-    <div class="flex justify-between items-center p-6 border-b">
-      <h3 class="text-xl font-bold">ℹ️ 关于系统</h3>
-      <button @click="showAboutDialog = false" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+  <div class="dialog w-[450px]">
+    <div class="dialog-header">
+      <h3 class="dialog-title"><ui-icon name="info"></ui-icon> 关于系统</h3>
+      <button @click="showAboutDialog = false" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
     <div class="p-6 text-center">
-      <div class="text-6xl mb-4">🖥️</div>
+      <div class="text-6xl mb-4"><ui-icon name="server"></ui-icon></div>
       <h2 class="text-2xl font-bold mb-2">NAS Center 管理系统</h2>
       <p class="text-gray-500 mb-4">版本 1.0.0</p>
       <div class="text-left bg-gray-50 rounded-lg p-4 text-sm text-gray-600 space-y-2">
@@ -4008,22 +3722,22 @@
       </div>
       <p class="text-xs text-gray-400 mt-4">© 2024 NAS Center. All rights reserved.</p>
     </div>
-    <div class="flex justify-end p-6 border-t">
-      <button @click="showAboutDialog = false" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">确定</button>
+    <div class="dialog-footer">
+      <button @click="showAboutDialog = false" class="btn btn-primary">确定</button>
     </div>
   </div>
 </div>
 
 <!-- 帮助文档对话框 - 说明书风格 -->
 <div v-if="showHelpDialog"
-     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+     class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
      @click.self="showHelpDialog = false">
-  <div class="bg-white rounded-lg shadow-xl w-[900px] h-[80vh] flex flex-col">
+  <div class="dialog w-[900px] h-[80vh] flex flex-col">
 
     <!-- 标题栏 -->
-    <div class="flex justify-between items-center p-4 border-b bg-gray-50">
-      <h3 class="text-xl font-bold">📘 NAS Center 使用手册</h3>
-      <button @click="showHelpDialog = false" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+    <div class="dialog-header">
+      <h3 class="dialog-title"><ui-icon name="book-open"></ui-icon> NAS Center 使用手册</h3>
+      <button @click="showHelpDialog = false" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
 
     <!-- 主体：左侧目录 + 右侧内容 -->
@@ -4035,7 +3749,7 @@
              @click="currentHelpChapter = chapter.id"
              class="px-4 py-3 cursor-pointer hover:bg-gray-200 border-b border-gray-100"
              :class="currentHelpChapter === chapter.id ? 'bg-blue-100 text-blue-700 font-medium' : ''">
-          {{ chapter.icon }} {{ chapter.title }}
+          <ui-icon :name="chapter.icon"></ui-icon> {{ chapter.title }}
         </div>
       </div>
 
@@ -4071,14 +3785,14 @@
             <!-- 提示框 -->
             <div v-if="block.type === 'tip'"
                  class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4 rounded-r">
-              <span class="font-medium text-blue-700">💡 提示：</span>
+              <span class="font-medium text-blue-700"><ui-icon name="lightbulb"></ui-icon> 提示：</span>
               <span class="text-blue-600">{{ block.content }}</span>
             </div>
 
             <!-- 警告框 -->
             <div v-if="block.type === 'warning'"
                  class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4 rounded-r">
-              <span class="font-medium text-yellow-700">⚠️ 注意：</span>
+              <span class="font-medium text-yellow-700"><ui-icon name="warn"></ui-icon> 注意：</span>
               <span class="text-yellow-600">{{ block.content }}</span>
             </div>
 
@@ -4100,7 +3814,7 @@
             <!-- 列表说明 -->
             <div v-if="block.type === 'list'" class="bg-gray-50 rounded-lg p-4 mb-4">
               <div v-for="item in block.items" :key="item.label" class="py-2 border-b last:border-0">
-                <span class="font-medium text-blue-600">{{ item.label }}：</span>
+                <span class="font-medium text-blue-600"><ui-icon v-if="item.icon" :name="item.icon" class="mr-1"></ui-icon>{{ item.label }}：</span>
                 <span class="text-gray-600">{{ item.desc }}</span>
               </div>
             </div>
@@ -4111,10 +3825,10 @@
     </div>
 
     <!-- 底部 -->
-    <div class="flex justify-between items-center p-4 border-t bg-gray-50">
+    <div class="dialog-footer justify-between">
       <span class="text-sm text-gray-500">NAS Center v1.0.0</span>
       <button @click="showHelpDialog = false"
-              class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+              class="btn btn-primary">
         关闭
       </button>
     </div>
@@ -4123,20 +3837,20 @@
 
     <!-- 客户端同步对话框 -->
 <div v-if="showSyncClientDialog"
-     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+     class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
      @click.self="showSyncClientDialog = false">
-  <div class="bg-white rounded-lg shadow-xl w-[700px] max-h-[85vh] flex flex-col">
-    <div class="flex justify-between items-center p-6 border-b">
-      <h3 class="text-xl font-bold flex items-center gap-2">
-        <span>🔄</span> 客户端同步推送
+  <div class="dialog w-[700px] max-h-[85vh] flex flex-col">
+    <div class="dialog-header">
+      <h3 class="dialog-title flex items-center gap-2">
+        <span><ui-icon name="refresh"></ui-icon></span> 客户端同步推送
       </h3>
-      <button @click="showSyncClientDialog = false" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+      <button @click="showSyncClientDialog = false" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
 
     <div class="p-6 overflow-y-auto flex-1">
       <!-- 源节点选择 -->
       <div class="mb-6">
-        <label class="block text-sm font-semibold mb-2">📤 源节点（模板）</label>
+        <label class="block text-sm font-semibold mb-2"><ui-icon name="upload"></ui-icon> 源节点（模板）</label>
         <select v-model="syncForm.sourceNode" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
           <option value="">请选择源节点</option>
           <option v-for="node in syncAvailableNodes.filter(n => n.status === 'online')" :key="node.id" :value="node.id">
@@ -4148,7 +3862,7 @@
 
       <!-- 目标节点选择 -->
       <div class="mb-6">
-        <label class="block text-sm font-semibold mb-2">📥 目标节点</label>
+        <label class="block text-sm font-semibold mb-2"><ui-icon name="download"></ui-icon> 目标节点</label>
         <div class="border rounded-lg max-h-40 overflow-y-auto">
           <div v-for="node in syncAvailableNodes.filter(n => n.status === 'online' && n.id !== syncForm.sourceNode)"
                :key="node.id"
@@ -4167,7 +3881,7 @@
 
       <!-- 同步模式 -->
       <div class="mb-6">
-        <label class="block text-sm font-semibold mb-2">📁 同步模式</label>
+        <label class="block text-sm font-semibold mb-2"><ui-icon name="folder"></ui-icon> 同步模式</label>
         <div class="space-y-2">
           <label class="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50"
                  :class="syncForm.mode === 'full' ? 'border-blue-500 bg-blue-50' : ''">
@@ -4196,12 +3910,12 @@
             <div v-for="file in syncFileList" :key="file.path"
                  class="flex items-center gap-2 py-1">
               <input type="checkbox" :value="file.path" v-model="syncForm.selectedFiles" class="w-4 h-4">
-              <span>{{ file.isDir ? '📁' : '📄' }}</span>
+              <span><ui-icon :name="file.isDir ? 'file-folder' : 'document'"></ui-icon></span>
               <span class="text-sm">{{ file.name }}</span>
             </div>
           </div>
           <div v-else-if="syncForm.sourceNode" class="text-center py-4">
-            <button @click="loadSourceFiles" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+            <button @click="loadSourceFiles" class="btn btn-primary">
               加载文件列表
             </button>
           </div>
@@ -4222,7 +3936,7 @@
       <!-- 警告提示 -->
       <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-r">
         <div class="flex items-start gap-2">
-          <span>⚠️</span>
+          <span><ui-icon name="warn"></ui-icon></span>
           <div class="text-sm text-yellow-700">
             <p class="font-medium">注意事项：</p>
             <ul class="list-disc list-inside mt-1 space-y-1">
@@ -4249,40 +3963,40 @@
         <div v-if="syncProgress.results.length > 0" class="mt-3 max-h-32 overflow-y-auto text-xs">
           <div v-for="(r, i) in syncProgress.results" :key="i"
                :class="r.success ? 'text-green-600' : 'text-red-600'">
-            {{ r.nodeId }}: {{ r.success ? '✓ 成功' : '✗ ' + r.error }}
+            {{ r.nodeId }}: <ui-icon :name="r.success ? 'check' : 'x'"></ui-icon> {{ r.success ? '成功' : r.error }}
           </div>
         </div>
       </div>
     </div>
 
-    <div class="flex justify-end gap-3 p-6 border-t bg-gray-50 rounded-b-lg">
-      <button @click="showSyncClientDialog = false" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+    <div class="dialog-footer">
+      <button @click="showSyncClientDialog = false" class="btn btn-secondary">
         取消
       </button>
       <button @click="startSyncClient"
               :disabled="!syncForm.sourceNode || syncForm.targetNodes.length === 0 || syncProgress.show"
-              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
-        <span>🚀</span> 开始同步
+              class="btn btn-primary">
+        <span><ui-icon name="refresh"></ui-icon></span> 开始同步
       </button>
     </div>
   </div>
 </div>
 
     <div v-if="showSecretDialog"
-     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+     class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
      @click.self="showSecretDialog = false">
-  <div class="bg-white rounded-lg shadow-xl w-[500px]">
-    <div class="flex justify-between items-center p-6 border-b">
-      <h3 class="text-xl font-bold text-red-600 flex items-center gap-2">
-        <span>🛡️</span> 修改通信密钥
+  <div class="dialog w-[500px]">
+    <div class="dialog-header">
+      <h3 class="dialog-title text-red-600 flex items-center gap-2">
+        <span><ui-icon name="shield"></ui-icon></span> 修改通信密钥
       </h3>
-      <button @click="showSecretDialog = false" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+      <button @click="showSecretDialog = false" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
 
     <div class="p-6">
       <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
         <div class="flex items-start gap-3">
-          <span class="text-2xl">⚠️</span>
+          <span class="text-2xl"><ui-icon name="warn"></ui-icon></span>
           <div>
             <p class="font-bold text-yellow-800">高风险操作</p>
             <p class="text-sm text-yellow-700 mt-1">
@@ -4298,10 +4012,10 @@
           <input v-model="newSecretValue"
                  :type="showSecretPlain ? 'text' : 'password'"
                  placeholder="请输入新的通信密钥"
-                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 pr-10">
+                 class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10">
           <button @click="showSecretPlain = !showSecretPlain"
                   class="absolute right-3 top-2.5 text-gray-500 hover:text-gray-700">
-            {{ showSecretPlain ? '👁️‍🗨️' : '👁️' }}
+            <ui-icon :name="showSecretPlain ? 'eye-off' : 'eye'"></ui-icon>
           </button>
         </div>
       </div>
@@ -4311,13 +4025,13 @@
       </div>
     </div>
 
-    <div class="flex justify-end gap-3 p-6 border-t bg-gray-50 rounded-b-lg">
-      <button @click="showSecretDialog = false" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+    <div class="dialog-footer">
+      <button @click="showSecretDialog = false" class="btn btn-secondary">
         取消
       </button>
       <button @click="saveSecret"
-              class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 shadow-md transition flex items-center gap-2">
-        <span>💾</span> 确认修改
+              class="btn btn-danger">
+        <span><ui-icon name="save"></ui-icon></span> 确认修改
       </button>
     </div>
   </div>
@@ -4325,12 +4039,12 @@
 
     <!-- 个人信息对话框 -->
 <div v-if="showProfileDialog"
-     class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[2000]"
+     class="fixed inset-0 flex items-center justify-center z-[2000] dialog-mask"
      @click.self="showProfileDialog = false">
-  <div class="bg-white rounded-lg shadow-xl w-[500px]">
-    <div class="flex justify-between items-center p-6 border-b">
-      <h3 class="text-xl font-bold">👤 个人信息</h3>
-      <button @click="showProfileDialog = false" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+  <div class="dialog w-[500px]">
+    <div class="dialog-header">
+      <h3 class="dialog-title"><ui-icon name="user"></ui-icon> 个人信息</h3>
+      <button @click="showProfileDialog = false" class="dialog-close"><ui-icon name="x"></ui-icon></button>
     </div>
 
     <div class="p-6">
@@ -4339,10 +4053,10 @@
         <div class="relative">
           <div class="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border-4 border-blue-500">
             <img v-if="profileForm.avatar" :src="profileForm.avatar" class="w-full h-full object-cover">
-            <span v-else class="text-4xl">👤</span>
+            <span v-else class="text-4xl"><ui-icon name="user"></ui-icon></span>
           </div>
           <label class="absolute bottom-0 right-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-600 transition">
-            <span class="text-white text-sm">📷</span>
+            <span class="text-white text-sm"><ui-icon name="camera"></ui-icon></span>
             <input type="file" accept="image/*" @change="handleAvatarUpload" class="hidden">
           </label>
         </div>
@@ -4378,9 +4092,9 @@
       </div>
     </div>
 
-    <div class="flex justify-end gap-3 p-6 border-t">
-      <button @click="showProfileDialog = false" class="px-4 py-2 border rounded-lg hover:bg-gray-100">取消</button>
-      <button @click="saveProfile" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">保存</button>
+    <div class="dialog-footer">
+      <button @click="showProfileDialog = false" class="btn btn-secondary">取消</button>
+      <button @click="saveProfile" class="btn btn-primary">保存</button>
     </div>
   </div>
 </div>
@@ -4388,6 +4102,7 @@
       </div></div>
 
 
+<script src="icons.js"></script>
 <script src="helpContent.js"></script>
   <script src="app.js"></script>
 
